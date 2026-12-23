@@ -23,6 +23,8 @@ dialog{max-height:92dvh;overscroll-behavior:contain;padding-top:0}body:has(dialo
 #notice,#msg{font-size:14px;color:#693585;overflow-wrap:anywhere}#notice{width:92%;margin:12px auto}#panel{width:min(94%,690px);padding:0 20px 20px;background:linear-gradient(145deg,#f9f4ff,#eceaff);box-shadow:0 18px 75px #22154644}#panelTitle{font:normal 25px Georgia}#panel .bar{margin:0 -4px 12px;display:block}#panel .bar .row{margin:0}#box form,#box .part{display:grid;gap:14px;min-width:0}#box label{font-size:15px;display:block;font-weight:550;min-width:0}#box input:not([type=checkbox]),#box select,#box textarea{font:400 16px/1.45 system-ui;color:#30284c;display:block;width:100%;max-width:100%;margin-top:5px;border:1px solid #d5c6eb;background:#fffd;padding:11px 12px;border-radius:14px;outline-offset:2px;box-shadow:none}#box input:focus{outline:2px solid #ac8de3!important}#box input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#815acb}
 #box fieldset{margin:0;min-width:0;border:1px solid #d6c9eb;border-radius:17px;padding:12px;background:#ffffff40}#box legend{font-weight:600;font-size:15px}#box .part{margin:14px 0;background:#ffffff8c}.tools,.mini{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:12px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mini img{width:96px;height:96px;object-fit:cover;border-radius:14px}.mini:empty{display:none}.mini{margin:8px 0}.danger{color:#94345c;padding:10px}.sticky{position:sticky;bottom:-20px;padding:10px 0;background:#eeeafff5;z-index:2}#entries{margin-top:20px}#box .piece .art{width:64px}#box input[type=file]{font-size:14px}#box .tools button{font-size:15px;padding:10px 14px}#box .piece em{overflow-wrap:anywhere}#box p{margin:10px 0}.adminLink{font-size:14px}footer{flex-wrap:wrap;gap:12px}
 @media(max-width:550px){#panel{padding:0 13px 15px}.adminLink{width:100%;text-align:left}#box .tools button{padding:10px 12px;font-size:14px}.sticky{bottom:-15px}.album{margin-bottom:16px}.album .tile{margin:0;width:100%;max-width:none}.detail .album .tile{margin:0}}
+
+.picker{min-width:0}.currentPath{margin-top:7px;justify-content:space-between;border:1px solid white;background:linear-gradient(115deg,#fff,#eae4ff);box-shadow:0 3px 12px #8964cd20;min-height:50px}.currentPath span{line-height:1.55}.picker .node,#entries .node{justify-content:space-between;overflow-wrap:anywhere;gap:8px}.picker .node i,#entries .node i{margin-left:auto}#branches,#entries:has(.node){margin:10px 0;padding:10px;border-radius:20px;background:#ffffff80;border:1px solid white}#levels{overflow-y:auto;max-height:37dvh;overscroll-behavior:contain;margin-top:8px}.pickParent{font-size:14px;color:#664290;padding:11px;text-align:left}#levels .node,#entries .node{font-size:15px;min-height:46px}.children .children .children{margin-left:5px}.picker b{font-size:15px}.picker .node span{flex:1}
 </style>
 <div class="hero" id="top"><header><button class="logo" onclick="go()"><i class="wing"></i>Muse Archive</button><nav><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button></nav><button class="glass" onclick="go('Избранное')" id="fav"></button></header>
 <div class="intro"><h1>Muse Archive</h1><div class="sub">Библиотека образов и эстетик</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -68,7 +70,7 @@ const tree={
 const paths=['Одежда/Фэнтези/Фэнтези-принцессы','Обувь/Современная/Каблуки','Причёски/Косы','Украшения/Ожерелья','Аксессуары/Веера','Одежда/Историческая/Китай/Ханьфу','Обувь/Фэнтези/Королевская','Образы/Исторические/Китай','Образы/Современные/Вечерние']
 let branch='',facet='',fold=false
 function inside(i,p){return !p||paths[i]===p||paths[i].startsWith(p+'/')||(!live&&i===2&&p==='Причёски/Причёски с украшениями')}
-function pick(p){filters={};branch=p===branch?p.split('/').slice(0,-1).join('/'):p;fold=false;facet='';render()}
+function pick(p){if(p&&p===branch&&!categories.some(c=>pathFor(c.id).startsWith(p+'/')))return;filters={};branch=p===branch?p.split('/').slice(0,-1).join('/'):p;fold=false;facet='';render()}
 function nodes(o,p,ids){return Object.entries(o).map(([label,sub],i)=>{
 let key=p?p+'/'+label:label,active=branch===key||branch.startsWith(key+'/'),count=ids.filter(j=>inside(j,key)).length
 return '<div class="twig"><button class="node '+(active?'chosen':'')+'" data-key="'+h(key)+'" onclick="pick(this.dataset.key)" '+(sub?'aria-expanded="'+active+'"':'')+'>'+(!p?cover(i):'')+'<span>'+h(label)+'</span><small>'+count+'</small>'+(sub?'<i></i>':'')+'</button>'+(active&&sub?'<div class="children">'+nodes(sub,key,ids)+'</div>':'')+'</div>'
@@ -147,10 +149,15 @@ if(!cc.length)throw Error('Не найдены категории. Провер�
 for(let m of mm){sort(m.material_images);sort(m.outfit_parts)}
 categories=cc;real=mm;build();libraryReady=true;$('notice').hidden=true;render()
 }
-async function connect(){
+let restoring=true,pendingOpen=false;async function connect(){
 try{if(!window.supabase)throw Error('Не загрузилась библиотека Supabase')
-db=window.supabase.createClient(URL_DB,KEY,{auth:{persistSession:false,detectSessionInUrl:false}})
-await loadAll()}catch(e){$('notice').hidden=false;$('notice').textContent='Нет связи с каталогом. Показаны примеры. '+e.message}}
+db=window.supabase.createClient(URL_DB,KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"muse-archive-session-v1",detectSessionInUrl:false}})
+db.auth.onAuthStateChange((event,session)=>{
+if(event==='SIGNED_OUT'&&admin){admin=false;real=[];if(panel.open)panel.close();location.reload()}
+})
+const {data:sessionInfo}=await db.auth.getSession()
+if(sessionInfo?.session){const {data:verified}=await db.auth.getUser();admin=verified?.user?.id===OWNER}
+await loadAll()}catch(e){$('notice').hidden=false;$('notice').textContent='Нет связи с каталогом. Показаны примеры. '+e.message}finally{restoring=false;if(pendingOpen&&panel.open)openPanel();pendingOpen=false}}
 function keyOf(i){return live?rows[i].id:i}
 function thumb(i){return live?photo(rows[i].material_images[0]?.image_url,rows[i].title):art(data[i][0])}
 function like(i){let on=saved.includes(keyOf(i));return '<button class="heart '+(on?'on':'')+'" aria-label="Избранное — '+h(data[i][2])+'" aria-pressed="'+on+'" onclick="toggleFav('+i+')">'+(on?heart.replace('none','currentColor'):heart)+'</button>'}
@@ -179,32 +186,64 @@ panel.oninput=()=>{dirty=true}
 window.addEventListener('beforeunload',e=>{if(busy||dirty&&panel.open){e.preventDefault();e.returnValue=''}})
 async function task(fn){if(busy)return;busy=true;box.inert=true;note('Подожди немного…');try{await fn()}catch(e){note('Не удалось завершить. '+e.message)}finally{busy=false;box.inert=false}}
 function openPanel(){
+if(restoring){showPanel('Управление архивом','<p>Проверяем вход…</p>');pendingOpen=true;return}
 if(admin)return dashboard()
-showPanel('Вход в архив','<p>'+ (libraryReady?'Supabase подключён · Категорий: '+categories.length:'Подключение к Supabase ещё не подтверждено')+'</p><form id="login"><label>Электронная почта<input type="email" name="email" required autocomplete="username"></label><label>Пароль<input type="password" name="password" required autocomplete="current-password"></label><button class="pill">Войти</button></form>')
+showPanel('Вход в архив','<p>'+ (libraryReady?'Supabase подключён · Категорий: '+categories.length:'Подключение к Supabase ещё не подтверждено')+'</p><form id="login"><label>Электронная почта<input type="email" name="email" required autocomplete="username"></label><label>Пароль<input type="password" name="password" required autocomplete="current-password"></label><span class="small">Вход сохранится в этом браузере. На чужом устройстве нажми «Выйти» после работы.</span><button class="pill">Войти</button></form>')
 $('login').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);task(async()=>{
 if(!db)throw Error('Проверь интернет и обнови страницу.')
 let result=await checked(db.auth.signInWithPassword({email:f.get('email').trim(),password:f.get('password')}))
 if(result.user.id!==OWNER){await db.auth.signOut({scope:'local'});throw Error('У этой учётной записи нет доступа.')}
 await loadAll();admin=true;dashboard()
 })}}
-async function logout(){await db.auth.signOut({scope:'local'});location.reload()}
+async function logout(){try{await checked(db.auth.signOut({scope:'local'}));location.reload()}catch(e){note('Выход не подтверждён. '+e.message)}}
 function dashboard(k='materials',message=''){
 pageKind=k;editing=null
 let isCat=k==='cats',list=isCat?categories.slice().sort((x,y)=>pathFor(x.id).localeCompare(pathFor(y.id),'ru')):real
-showPanel('Управление архивом','<div class="tools"><button class="chip '+(!isCat?'chosen':'')+'" onclick="dashboard()">Материалы</button><button class="chip '+(isCat?'chosen':'')+'" onclick="dashboard(\'cats\')">Категории</button><button class="reset" onclick="logout()">Выйти</button></div><div class="tools">'+(isCat?'<button class="pill" onclick="editCategory()">Добавить категорию</button>':'<button class="pill" onclick="edit()">Добавить материал</button><button class="glass" onclick="edit(null,true)">Создать образ</button>')+'</div><input type="search" placeholder="Поиск по названию" oninput="filterList(this.value)"><div id="entries">'+list.map(x=>'<button class="piece" data-id="'+x.id+'" onclick="'+(isCat?'editCategory':'edit')+'(this.dataset.id)">'+(isCat?'':photo(x.material_images[0]?.image_url||'',x.title))+'<span><b>'+h(isCat?x.name:x.title)+'</b><em>'+h(isCat?(pathFor(x.parent_id)||'Главная категория'):(x.published?'Опубликовано':'Черновик')+' · '+pathFor(x.category_id))+'</em></span><i></i></button>').join('')+(!list.length?'<p>Добавь первый материал. Пока нет публикаций, на сайте видны примеры.</p>':'')+'</div>')
-note(message||'Категорий: '+categories.length+' · Материалов: '+real.length)}
+showPanel('Управление архивом','<div class="tools"><button class="chip '+(!isCat?'chosen':'')+'" onclick="dashboard()">Материалы</button><button class="chip '+(isCat?'chosen':'')+'" onclick="dashboard(\'cats\')">Категории</button><button class="reset" onclick="logout()">Выйти</button></div><div class="tools">'+(isCat?'<button class="pill" onclick="editCategory()">Добавить категорию</button>':'<button class="pill" onclick="edit()">Добавить материал</button><button class="glass" onclick="edit(null,true)">Создать образ</button>')+'</div><input type="search" placeholder="Поиск по названию" oninput="filterList(this.value)"><div id="entries">'+list.map(x=>'<button class="piece" data-id="'+x.id+'" onclick="'+(isCat?'editCategory':'edit')+'(this.dataset.id)">'+(isCat?'':photo(x.material_images[0]?.image_url||'',x.title))+'<span><b>'+h(isCat?x.name:x.title)+'</b><em>'+h(isCat?(pathFor(x.parent_id)||'Главная категория'):(x.published?'Опубликовано':'Черновик')+' · '+displayPath(x.category_id))+'</em></span><i></i></button>').join('')+(!list.length?'<p>Добавь первый материал. Пока нет публикаций, на сайте видны примеры.</p>':'')+'</div>')
+if(isCat)manageTree();note(message||'Категорий: '+categories.length+' · Материалов: '+real.length)}
 function filterList(v){dirty=false;for(let b of $('entries').children)b.hidden=!b.textContent.toLowerCase().includes(v.toLowerCase())}
 function field(name,title,v='',type='text'){return '<label>'+title+(type==='area'?'<textarea name="'+name+'" rows="3">'+h(v)+'</textarea>':'<input name="'+name+'" value="'+h(v)+'" '+(type==='required'?'required':'')+'>')+'</label>'}
 function photoField(name,title,old=[],multi=false){return '<fieldset class="files"><legend>'+title+'</legend><div class="mini">'+old.filter(Boolean).map(k=>'<label>'+photo(k)+'<span><input type="checkbox" value="'+h(k)+'" name="keep_'+name+'" checked> Оставить</span></label>').join('')+'</div><input type="file" name="'+name+'" accept="image/jpeg,image/png,image/webp,image/gif" '+(multi?'multiple':'')+' onchange="previews(this)"><div class="mini"></div></fieldset>'}
 function previews(el){let holder=el.nextElementSibling;holder.replaceChildren();for(let f of el.files){let im=new Image();im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);holder.append(im)}}
-function options(id,exclude,look){return categories.filter(c=>!(exclude&&(c.id===exclude||pathFor(c.id).startsWith(pathFor(exclude)+'/')))&&(look==null||((pathFor(c.id).split('/')[0]==='Образы')===look))).map(c=>'<option value="'+c.id+'" '+(c.id===id?'selected':'')+'>'+h(pathFor(c.id).split('/').join(' › '))+'</option>').sort((a,b)=>a.split('>')[1].localeCompare(b.split('>')[1],'ru')).join('')}
+let scopeList=[],expanded=new Set(),managing=false
+const displayPath=id=>pathFor(id).split('/').join(' › ')
+function picker(fieldName,id,exclude,look){
+managing=false
+scopeList=categories.filter(c=>!(exclude&&(c.id===exclude||pathFor(c.id).startsWith(pathFor(exclude)+'/')))&&(look==null||((pathFor(c.id).split('/')[0]==='Образы')===look)))
+expanded=new Set()
+for(let c=cat(id);c?.parent_id&&!expanded.has(c.parent_id);c=cat(c.parent_id))expanded.add(c.parent_id)
+return '<div class="picker"><b>'+(fieldName==='parent'?'Внутри раздела':'Категория')+'</b><input type="hidden" name="'+fieldName+'" id="selection" value="'+h(id)+'"><button type="button" class="node currentPath" id="trigger" aria-expanded="false" onclick="togglePicker()"><span>'+h(displayPath(id)||'Выбери категорию')+'</span><i></i></button><div id="branches" hidden><input type="search" id="findBranch" placeholder="Поиск по категориям" autocomplete="off" oninput="event.stopPropagation();drawPicker()" onkeydown="if(event.key===\'Enter\')event.preventDefault()"><div id="levels"></div></div></div>'
+}
+function togglePicker(){
+let box=$('branches');box.hidden=!box.hidden;$('trigger').setAttribute('aria-expanded',!box.hidden)
+if(!box.hidden){$('findBranch').value='';drawPicker();$('trigger').scrollIntoView({block:'center'})}
+}
+function validPicker(){let v=$('selection');if(!v||v.value)return true;if($('branches').hidden)togglePicker();note('Выбери категорию в дереве.');return false}
+function drawPicker(){
+let term=(managing?$('filterCat'):$('findBranch')).value.toLowerCase().replace(/ё/g,'е').trim()
+let target=managing?$('entries'):$('levels')
+const matches=c=>term.split(/\s+/).every(t=>displayPath(c.id).toLowerCase().replace(/ё/g,'е').includes(t))
+function level(parent){
+return scopeList.filter(c=>term?matches(c):c.parent_id===parent).map(c=>{
+let kids=!term&&scopeList.some(x=>x.parent_id===c.id),opened=expanded.has(c.id),sel=!managing&&$('selection').value===c.id
+let row='<button type="button" class="node '+(sel?'chosen':'')+'" data-id="'+c.id+'" '+(kids?'aria-expanded="'+opened+'"':'')+' onclick="'+(kids?'expandBranch':'chooseBranch')+'(this.dataset.id)"><span>'+h(term?displayPath(c.id):c.name)+'</span>'+(sel?'<small>✓</small>':'')+(kids?'<i></i>':'')+'</button>'
+if(kids&&opened)row+='<div class="children"><button type="button" class="pickParent" data-id="'+c.id+'" onclick="chooseBranch(this.dataset.id)">'+(managing?'Изменить раздел':'Выбрать этот раздел')+'</button>'+level(c.id)+'</div>'
+return row}).join('')
+}
+target.innerHTML=level(null)||'<p>Ничего не найдено</p>'
+}
+function expandBranch(id){if(expanded.has(id))expanded.delete(id);else expanded.add(id);drawPicker()}
+function chooseBranch(id){if(managing)return editCategory(id)
+$('selection').value=id;$('trigger').querySelector('span').textContent=displayPath(id);$('branches').hidden=true;$('trigger').setAttribute('aria-expanded','false');dirty=true;note('');$('trigger').focus({preventScroll:true});$('trigger').scrollIntoView({block:'center'})}
+function manageTree(){scopeList=categories;expanded=new Set();managing=true;let search=box.querySelector('input[type=search]');search.id='filterCat';search.oninput=()=>{dirty=false;drawPicker()};drawPicker()}
+
 function textFields(x){return field('title','Название',x.title,'required')+field('description','Описание',x.description,'area')+field('prompt','Промт',x.prompt,'area')+field('novelai_tags','NovelAI Tags',x.novelai_tags,'area')}
 function actions(existing,category){return '<div class="tools sticky"><button class="pill" type="submit" value="publish">'+(category?'Сохранить':'Опубликовать')+'</button>'+(category?'':'<button class="glass" type="submit" value="draft">'+(editing?.published?'Скрыть':'В черновики')+'</button>')+'</div><div class="tools"><button type="button" class="chip" onclick="if(leave())dashboard(pageKind)">Отмена</button>'+(existing?'<button type="button" class="danger" onclick="removeEntry()">Удалить</button>':'')+'</div>'}
 function editCategory(id){
 let c=cat(id)||{};editing=c
 let top=id&&!c.parent_id
-showPanel(id?'Изменить категорию':'Новая категория','<form id="editor">'+(top?'<h2>'+h(c.name)+'</h2>':field('name','Название',c.name,'required')+'<label>Внутри раздела<select name="parent" required><option value="">Выбери раздел</option>'+options(c.parent_id,id)+'</select></label>')+field('pos','Порядок в списке',c.sort_order??1)+photoField('cover','Обложка категории',[c.image_url])+actions(id&&!top,true)+'</form>')
-$('editor').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);task(async()=>{
+showPanel(id?'Изменить категорию':'Новая категория','<form id="editor">'+(top?'<h2>'+h(c.name)+'</h2>':field('name','Название',c.name,'required')+picker('parent',c.parent_id,id))+field('pos','Порядок в списке',c.sort_order??1)+photoField('cover','Обложка категории',[c.image_url])+actions(id&&!top,true)+'</form>')
+$('editor').onsubmit=e=>{e.preventDefault();if(!validPicker())return;let f=new FormData(e.target);task(async()=>{
 let name=top?c.name:f.get('name').trim(),parent=top?null:f.get('parent'),pos=Number(f.get('pos'))
 if(!name||name.includes('/')||!Number.isInteger(pos))throw Error('Проверь название без / и целый номер позиции.')
 if(categories.some(x=>x.id!==id&&x.name===name&&x.parent_id===parent))throw Error('Такое название уже есть в этой ветке.')
@@ -216,9 +255,9 @@ function addPart(x={}){
 let el=document.createElement('fieldset');el.className='part';el.innerHTML='<legend>Деталь образа</legend><label>Тип<select name="part_type">'+demoCats.slice(0,5).map(c=>'<option '+(x.part_type===c?'selected':'')+'>'+c+'</option>').join('')+'</select></label>'+photoField('piece','Фото детали',[x.image_url])+textFields(x)+'<button class="danger" type="button" onclick="this.closest(\'.part\').remove();dirty=true">Убрать деталь</button>';$('components').append(el)}
 function edit(id,look=false){
 let x=real.find(a=>a.id===id)||{};editing=x;look=x.is_outfit??look
-showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+photoField('gallery','Фотографии · первая будет обложкой',(x.material_images||[]).map(y=>y.image_url),true)+'<label>Категория<select name="category_id" required><option value="">Выбери категорию</option>'+options(x.category_id,null,look)+'</select></label>'+textFields(x)+'<div class="pair">'+field('style','Стиль',x.style)+field('season','Сезон',x.season)+field('era','Эпоха',x.era)+field('country','Страна',x.country)+'</div>'+field('colors','Цвета через запятую',x.colors?.join(', '))+field('tags','Теги каталога через запятую',x.tags?.filter(t=>!sets.includes(t)).join(', '))+'<fieldset><legend>Коллекции</legend>'+sets.map(t=>'<label><input type="checkbox" name="collection" value="'+t+'" '+(x.tags?.includes(t)?'checked':'')+'> '+t+'</label>').join('')+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true">Добавить деталь</button>':'')+actions(id,false)+'</form>')
+showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+photoField('gallery','Фотографии · первая будет обложкой',(x.material_images||[]).map(y=>y.image_url),true)+picker('category_id',x.category_id,null,look)+textFields(x)+'<div class="pair">'+field('style','Стиль',x.style)+field('season','Сезон',x.season)+field('era','Эпоха',x.era)+field('country','Страна',x.country)+'</div>'+field('colors','Цвета через запятую',x.colors?.join(', '))+field('tags','Теги каталога через запятую',x.tags?.filter(t=>!sets.includes(t)).join(', '))+'<fieldset><legend>Коллекции</legend>'+sets.map(t=>'<label><input type="checkbox" name="collection" value="'+t+'" '+(x.tags?.includes(t)?'checked':'')+'> '+t+'</label>').join('')+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true">Добавить деталь</button>':'')+actions(id,false)+'</form>')
 if(look)for(let p of x.outfit_parts||[])addPart(p)
-$('editor').onsubmit=e=>{e.preventDefault();task(()=>saveEntry(x,look,e.submitter?.value==='publish'))}
+$('editor').onsubmit=e=>{e.preventDefault();if(!validPicker())return;task(()=>saveEntry(x,look,e.submitter?.value==='publish'))}
 }
 
 const formats={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}
