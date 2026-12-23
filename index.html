@@ -31,6 +31,19 @@ dialog{max-height:92dvh;overscroll-behavior:contain;padding-top:0}body:has(dialo
 .sampleSet{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:10px;align-items:center}.sample{border-radius:15px;overflow:hidden;position:relative;aspect-ratio:2.7;border:1px solid #fff;box-shadow:0 5px 16px #563d9b21}.sample img,.sample .defaultArt,.sample .art{display:block;width:100%;height:100%;object-fit:cover}.sample strong{position:absolute;inset:0;display:flex;align-items:center;padding:6% 40% 6% 6%;background:linear-gradient(90deg,#f4ebfff5,transparent);color:#372a59;font:clamp(14px,3vw,26px)/1.07 Georgia;overflow-wrap:anywhere}.sample.phone{aspect-ratio:.86}.sample.short{aspect-ratio:4}.sample.lower{aspect-ratio:2}.sample.short strong,.sample.lower strong,.sample.phone strong{font-size:clamp(10px,2.4vw,16px)}.sample.square,.sample.collection{aspect-ratio:1;width:min(78%,270px);grid-column:1/-1;justify-self:center}.sample.collection{aspect-ratio:1.35}.sample.square strong,.sample.collection strong{align-items:flex-end;background:linear-gradient(transparent 62%,#312655d4);color:white;font:600 16px system-ui;padding:6%}
 #box #crop input{accent-color:#8756bc;padding:4px 0;margin-bottom:12px}#applyDesign:disabled{opacity:.5;cursor:default}#box .tools .chip{flex-grow:1}#box .tools .reset{padding-inline:6px}
 @media(max-width:680px){.hero:has(.customHero):before{background:linear-gradient(90deg,#f5edffeb,transparent 98%),linear-gradient(#f4eeffef,transparent 48%)}.banner:has(.customLower):before{background:#f5edff99}.swatch{font-size:14px}.swatches{gap:9px}}
+#entries .manageRow{display:grid;grid-template-columns:minmax(0,1fr) 42px 42px;align-items:center;gap:2px;min-height:50px;padding:2px 0;border-bottom:1px solid #9777c21c}
+#entries .manageRow .node,#entries .leaf{padding:9px 3px;line-height:1.35;overflow-wrap:anywhere;justify-content:flex-start;font-weight:550;text-align:left;gap:9px;color:inherit}
+#entries .manageRow .node i{margin:0 2px 0 3px;width:8px;height:8px}
+#entries .manageRow .node:before{display:none}
+#entries .manageRow .leaf{padding-left:17px;font-size:15px;font-weight:450}
+#entries .manageRow:has([aria-expanded=true]){color:#623e98}
+#entries .treeAction{display:grid;place-items:center;min-height:44px;color:#60448d;border-radius:15px}
+.treeAction svg{width:20px;height:20px}
+#entries .treeAction:last-child{background:linear-gradient(130deg,#eadcffaa,#dedfff88);border:1px solid #fff9}
+#entries .treeAction:active,#entries .treeAction:hover{background:#d6c6fb}
+#entries .children{margin:0 0 0 7px;padding-left:9px}
+#entries:has(.manageRow){padding:6px 7px;border-radius:18px;background:#ffffff61}
+@media(max-width:400px){#entries .children{margin-left:4px;padding-left:6px}#entries .manageRow .node,#entries .manageRow .leaf{font-size:14px}#entries .manageRow .leaf{padding-left:4px}}
 </style>
 <div class="hero" id="top"><header><button class="logo" onclick="go()"><i class="wing"></i>Muse Archive</button><nav><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button></nav><button class="glass" onclick="go('Избранное')" id="fav"></button></header>
 <div class="intro"><h1>Muse Archive</h1><div class="sub">Библиотека образов и эстетик</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -232,8 +245,9 @@ const matches=c=>term.split(/\s+/).every(t=>displayPath(c.id).toLowerCase().repl
 function level(parent){
 return scopeList.filter(c=>term?matches(c):c.parent_id===parent).map(c=>{
 let kids=!term&&scopeList.some(x=>x.parent_id===c.id),opened=expanded.has(c.id),sel=!managing&&$('selection').value===c.id
+if(managing)return managementRow(c,kids,opened,term,level)
 let row='<button type="button" class="node '+(sel?'chosen':'')+'" data-id="'+c.id+'" '+(kids?'aria-expanded="'+opened+'"':'')+' onclick="'+(kids?'expandBranch':'chooseBranch')+'(this.dataset.id)"><span>'+h(term?displayPath(c.id):c.name)+'</span>'+(sel?'<small>✓</small>':'')+(kids?'<i></i>':'')+'</button>'
-if(kids&&opened)row+='<div class="children"><button type="button" class="pickParent" data-id="'+c.id+'" onclick="chooseBranch(this.dataset.id)">'+(managing?'Изменить раздел':'Выбрать этот раздел')+'</button>'+level(c.id)+'</div>'
+if(kids&&opened)row+='<div class="children"><button type="button" class="pickParent" data-id="'+c.id+'" onclick="chooseBranch(this.dataset.id)">'+'Выбрать этот раздел'+'</button>'+level(c.id)+'</div>'
 return row}).join('')
 }
 target.innerHTML=level(null)||'<p>Ничего не найдено</p>'
@@ -241,20 +255,40 @@ target.innerHTML=level(null)||'<p>Ничего не найдено</p>'
 function expandBranch(id){if(expanded.has(id))expanded.delete(id);else expanded.add(id);drawPicker()}
 function chooseBranch(id){if(managing)return editCategory(id)
 $('selection').value=id;$('trigger').querySelector('span').textContent=displayPath(id);$('branches').hidden=true;$('trigger').setAttribute('aria-expanded','false');dirty=true;note('');$('trigger').focus({preventScroll:true});$('trigger').scrollIntoView({block:'center'})}
-function manageTree(){scopeList=categories;expanded=new Set();managing=true;let search=box.querySelector('input[type=search]');search.id='filterCat';search.oninput=()=>{dirty=false;drawPicker()};drawPicker()}
 
 function textFields(x){return field('title','Название',x.title,'required')+field('description','Описание',x.description,'area')+field('prompt','Промт',x.prompt,'area')+field('novelai_tags','NovelAI Tags',x.novelai_tags,'area')}
 function actions(existing,category){return '<div class="tools sticky"><button class="pill" type="submit" value="publish">'+(category?'Сохранить':'Опубликовать')+'</button>'+(category?'':'<button class="glass" type="submit" value="draft">'+(editing?.published?'Скрыть':'В черновики')+'</button>')+'</div><div class="tools"><button type="button" class="chip" onclick="if(leave())dashboard(pageKind)">Отмена</button>'+(existing?'<button type="button" class="danger" onclick="removeEntry()">Удалить</button>':'')+'</div>'}
-function editCategory(id){
+let treeState=null
+function managementRow(c,kids,opened,term,level){
+const label=h(term?displayPath(c.id):c.name)
+const attr=' type="button" data-id="'+c.id+'" '
+const title=kids?'<button'+attr+'class="node" aria-expanded="'+opened+'" onclick="expandBranch(this.dataset.id)"><i></i><span>'+label+'</span></button>':'<span class="leaf">'+label+'</span>'
+const action=(caption,path,fn)=>'<button'+attr+'class="treeAction" title="'+caption+'" aria-label="'+caption+' · '+h(displayPath(c.id))+'" onclick="'+fn+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg></button>'
+return '<div class="manageRow" id="row-'+c.id+'">'+title+action('Изменить','M4 16 16.8 3.2a2.1 2.1 0 0 1 3 3L7 19l-4 1z M14.5 5.5l4 4','editCategory(this.dataset.id)')+action('Добавить подкатегорию','M5 12h14M12 5v14','editCategory(null,this.dataset.id)')+'</div>'+(kids&&opened?'<div class="children">'+level(c.id)+'</div>':'')
+}
+function manageTree(){
+scopeList=categories;managing=true
+let state=treeState;treeState=null;expanded=new Set(state?.open||[])
+let search=box.querySelector('input[type=search]');search.id='filterCat';search.value=state?.term||''
+search.oninput=()=>{dirty=false;drawPicker()}
+drawPicker()
+if(state){panel.scrollTop=state.scroll;let row=state.focus&&$('row-'+state.focus);if(row)row.scrollIntoView({block:'center'})}
+}
+function editCategory(id,under){
+treeState={open:new Set(managing?expanded:[]),term:$('filterCat')?.value||'',scroll:panel.scrollTop,focus:id||under}
 let c=cat(id)||{};editing=c
+if(under){c.parent_id=under;c.sort_order=1+Math.max(0,...categories.filter(x=>x.parent_id===under).map(x=>Number(x.sort_order)||0))}
 let top=id&&!c.parent_id
-showPanel(id?'Изменить категорию':'Новая категория','<form id="editor">'+(top?'<h2>'+h(c.name)+'</h2>':field('name','Название',c.name,'required')+picker('parent',c.parent_id,id))+field('pos','Порядок в списке',c.sort_order??1)+photoField('cover','Обложка категории',[c.image_url])+actions(id&&!top,true)+'</form>')
+showPanel(id?'Изменить категорию':under?'Новая подкатегория':'Новая категория','<form id="editor">'+(top?'<h2>'+h(c.name)+'</h2>':field('name','Название',c.name,'required')+picker('parent',c.parent_id,id))+field('pos','Порядок в списке',c.sort_order??1)+photoField('cover','Обложка категории',[c.image_url])+actions(id&&!top,true)+'</form>')
 $('editor').onsubmit=e=>{e.preventDefault();if(!validPicker())return;let f=new FormData(e.target);task(async()=>{
 let name=top?c.name:f.get('name').trim(),parent=top?null:f.get('parent'),pos=Number(f.get('pos'))
 if(!name||name.includes('/')||!Number.isInteger(pos))throw Error('Проверь название без / и целый номер позиции.')
 if(categories.some(x=>x.id!==id&&x.name===name&&x.parent_id===parent))throw Error('Такое название уже есть в этой ветке.')
 let row={name,parent_id:parent,sort_order:pos,image_url:(await upload(f,'cover'))[0]||null}
-await checked((id?db.from('categories').update(row).eq('id',id):db.from('categories').insert(row)).select().single())
+let storedCategory=await checked((id?db.from('categories').update(row).eq('id',id):db.from('categories').insert(row)).select().single())
+treeState.focus=storedCategory.id;treeState.term=''
+let visited=new Set()
+for(let key=parent;key&&!visited.has(key);key=cat(key)?.parent_id){visited.add(key);treeState.open.add(key)}
 await finish('Категория сохранена.')
 })}}
 function addPart(x={}){
