@@ -442,10 +442,23 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
  .night header #fav{min-width:44px;min-height:44px;justify-content:center;flex:none}
  #fav svg{width:24px;height:24px}
 }
+.night #top:not(.compact):has(#archiveHints:not([hidden])){overflow:visible}
+#finder{position:relative;z-index:2;gap:4px;padding:0 6px}
+#finder>button{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;font:24px/1 system-ui}
+#q::-webkit-search-cancel-button{display:none}
+#archiveHints{position:absolute;top:calc(100% + 10px);left:0;right:0;background:#1d1b21;border:1px solid #6c606d;border-radius:20px;box-shadow:0 16px 38px #09070c99;padding:6px;max-height:min(48vh,438px);max-height:min(48dvh,438px);overflow:auto;overscroll-behavior:contain;color:#f3eff2;text-align:left;font:15px/1.35 system-ui,sans-serif}
+#archiveHints button,.hintNote{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:9px 12px;border-radius:14px;overflow-wrap:anywhere}
+#archiveHints .viewHits{color:var(--ice);justify-content:space-between;font-size:15px;min-height:44px;background:var(--panel);position:sticky;top:0;z-index:1}
+#archiveHints button:hover,#archiveHints button[aria-selected=true]{background:#403640}
+#archiveHints .art{width:48px;height:56px;flex:none;object-fit:contain;background:#121015;border-radius:9px}
+#archiveHints button span{min-width:0}
+#archiveHints small{display:block;color:#cebbc8;font-size:13px;margin-top:3px}
+#archiveHints b{font:600 16px/1.2 system-ui,sans-serif}
+.searchPage [role=status]{margin:0 0 22px;color:#deced9;overflow-wrap:anywhere;font:22px/1.3 var(--type)}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
-<label class="search"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><path d="M16 16L22 22"/></svg><input id="q" type="search" aria-label="Поиск по библиотеке" placeholder="Поиск по архиву…"></label></div></div>
+<form class="search" role="search" id="finder"><button type="submit" aria-label="Искать"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><path d="M16 16L22 22"/></svg></button><input id="q" autocomplete="off" enterkeyhint="search" role="combobox" aria-controls="archiveHints" aria-autocomplete="list" aria-expanded="false" type="search" aria-label="Поиск по библиотеке" placeholder="Поиск по архиву…"><button id="clearQuery" type="button" aria-label="Очистить поиск и вернуться на главную" hidden>×</button><div id="archiveHints" role="listbox" aria-label="Подсказки" hidden></div></form></div></div>
 <div id="notice" hidden></div><main id="root"></main><footer><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button onclick="go('Каталог')">Каталог</button><button class="adminLink" onclick="openPanel()">Управление</button></footer><dialog id="panel"><div class="bar"><div class="row"><h2 id="panelTitle"></h2><button class="close" aria-label="Закрыть" onclick="if(leave())panel.close()">×</button></div><div role="status" id="msg"></div></div><div id="box"></div></dialog>
 <dialog id="modal"></dialog>
 <dialog id="zoom" aria-label="Увеличенное фото"></dialog><script>
@@ -457,7 +470,7 @@ const $=id=>document.getElementById(id),root=$('root'),q=$('q'),modal=$('modal')
 const heart='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21S2 14.5 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 6.5-10 13-10 13Z"/></svg>'
 $('fav').innerHTML=heart+'Избранное'
 const art=i=>'<span class="art" style="--x:'+(.9+i%4*32.73)+'%;--y:'+(1.15+Math.floor(i/4)*48.85)+'%"></span>'
-function go(m='',keep=false){if(!keep)activeGroup='';branch=!keep&&m!=='Образы'&&cats.includes(m)?m:'';fold=false;facet='';mode=branch?'Каталог':m;filters={};q.value='';render();window.scrollTo(0,0)}
+function go(m='',keep=false){if(!keep)activeGroup='';branch=!keep&&m!=='Образы'&&cats.includes(m)?m:'';fold=false;facet='';mode=branch?'Каталог':m;filters={};resetQuery();render();window.scrollTo(0,0)}
 function head(t,m){return '<div class="row"><h2>'+t+'</h2>'+(m?'<button class="more" onclick="go(this.dataset.m)" data-m="'+m+'">Смотреть все</button>':'')+'</div>'}
 let credits=[]
 const creditKinds=['Благодарности','Полезные ссылки']
@@ -637,8 +650,8 @@ function nodes(o,p,ids){return Object.entries(o).map(([label,sub],i)=>{
 let key=p?p+'/'+label:label,active=branch===key||branch.startsWith(key+'/'),count=ids.filter(j=>inside(j,key)).length
 return '<div class="twig"><button class="node '+(active?'chosen':'')+'" data-key="'+h(key)+'" onclick="pick(this.dataset.key)" '+(sub?'aria-expanded="'+active+'"':'')+'>'+(!p?cover(i):smallCover(key))+'<span>'+h(label)+'</span><small>'+count+'</small>'+(sub?'<i></i>':'')+'</button>'+(active&&sub?'<div class="children">'+nodes(sub,key,ids)+'</div>':'')+'</div>'
 }).join('')}
-function draw(base,term){
-const list=base.filter(i=>{let d=data[i];let s=[paths[i],...(live?[rows[i].era,rows[i].country,...plainTags(rows[i].tags)]:[]),...d.slice(2,8),...d[8].map(x=>sets[x])].join(' ').toLowerCase().replace(/ё/g,'е');return term.split(/\s+/).every(w=>s.includes(w))})
+function draw(base){
+const list=base
 const scoped=list.filter(i=>inside(i,branch)),ids=scoped.filter(i=>Object.entries(filters).every(([k,v])=>data[i][k]===v))
 const groups={5:'Стиль',6:'Цвет',7:'Сезон'}
 let controls=Object.entries(groups).map(([k,v])=>'<button class="chip '+(filters[k]||facet===k?'chosen':'')+'" onclick="facet=facet==='+k+'+\'\'?\'\':String('+k+');render()">'+h(filters[k]||v)+' ⌄</button>').join('')
@@ -653,20 +666,21 @@ if(mode==='Образы'||mode==='Избранное'){
   return
 }
 let treeBox='<aside><button class="treeTitle" aria-expanded="'+!fold+'" onclick="fold=!fold;render()">Категории <i></i></button>'+(!fold?'<button class="node '+(!branch?'chosen':'')+'" onclick="pick(\'\')">Все категории<small>'+list.length+'</small></button>'+nodes(tree,'',list):'')+'</aside>'
-root.innerHTML=(activeGroup?groupIntro(groupsList.findIndex(g=>g.id===activeGroup),false):head(mode||'Результаты поиска'))+'<div class="layout">'+treeBox+'<div class="results">'+(branch?'<div class="crumb">'+h(branch.split('/').join('  ›  '))+'</div>':'')+'<div class="filters">'+controls+'<button class="reset" onclick="go(mode,!!activeGroup)">Сбросить</button></div>'+choices+(ids.length?cards(ids):'<p class="empty">'+(mode==='Избранное'&&!saved.length?'Добавь материал в избранное, нажав на сердечко.':!scoped.length&&!term?'В этой ветке пока нет материалов.':'Ничего не найдено. Проверь запрос или сбрось фильтры.')+'</p>')+'</div></div>'
+root.innerHTML=(activeGroup?groupIntro(groupsList.findIndex(g=>g.id===activeGroup),false):head(mode||'Результаты поиска'))+'<div class="layout">'+treeBox+'<div class="results">'+(branch?'<div class="crumb">'+h(branch.split('/').join('  ›  '))+'</div>':'')+'<div class="filters">'+controls+'<button class="reset" onclick="go(mode,!!activeGroup)">Сбросить</button></div>'+choices+(ids.length?cards(ids):'<p class="empty">'+(mode==='Избранное'&&!saved.length?'Добавь материал в избранное, нажав на сердечко.':!scoped.length?'В этой ветке пока нет материалов.':'Ничего не найдено. Проверь запрос или сбрось фильтры.')+'</p>')+'</div></div>'
 }
 
 function render(){
-let term=q.value.trim().toLowerCase().replace(/ё/g,'е'),home=!mode&&!term
+const home=!mode
 $('top').classList.toggle('compact',!!mode)
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.textContent===(mode||'Главная')))
 $('fav').classList.toggle('current',mode==='Избранное')
+if(submitted){searchPage();return}
 if(home){homePage();paintBanners();return}
 const selected=groupsList.findIndex(g=>g.id===activeGroup)
-if(mode==='Коллекции'&&selected<0&&!term){root.innerHTML=head(mode)+(sets.length?collections():'<p>Скоро здесь появятся коллекции ✧</p>');return}
+if(mode==='Коллекции'&&selected<0){root.innerHTML=head(mode)+(sets.length?collections():'<p>Скоро здесь появятся коллекции ✧</p>');return}
 let base=data.map((_,i)=>i).filter(i=>mode==='Избранное'?saved.includes(keyOf(i)):mode==='Образы'?(rows[i]?.is_outfit||inside(i,'Образы')):selected<0||data[i][8].includes(selected))
-if(selected>=0&&!base.length&&!term){root.innerHTML=groupIntro(selected,true);return}
-draw(base,term)
+if(selected>=0&&!base.length){root.innerHTML=groupIntro(selected,true);return}
+draw(base)
 }
 async function copyText(b){let el=b.parentNode.nextElementSibling;try{await navigator.clipboard.writeText(el.textContent);b.textContent='Скопировано'}catch{let s=window.getSelection();s.selectAllChildren(el);b.textContent=document.execCommand('copy')?'Скопировано':'Выделено'}setTimeout(()=>b.textContent='Копировать',1800)}
 function detail(i,j=-1){if(rows[i])return liveDetail(i,j)}
@@ -703,12 +717,13 @@ function prune(o){for(let k of Object.keys(o)){if(!Object.keys(o[k]).length)o[k]
 data.length=paths.length=0
 for(let a of rows){let path=pathFor(a.category_id),cs=groupsList.map((x,i)=>a.tags?.includes(x.tag)?i:-1).filter(i=>i>=0)
 paths.push(path);data.push([0,cats.indexOf(path.split('/')[0]),a.title,a.description,a.novelai_tags,a.style,a.colors?.join(', '),a.season,cs])}
+indexArchive()
 }
 async function loadAll(){
 let [cc,mm]=await Promise.all([checked(db.from('categories').select('*').order('sort_order').order('name')),checked(db.from('materials').select('*,material_images(*),outfit_parts(*)').order('created_at',{ascending:false}))])
 if(!cc.length)throw Error('Не найдены категории. Проверь доступ к таблицам.')
 for(let m of mm){sort(m.material_images);sort(m.outfit_parts)}
-readGroups(mm.find(x=>x.id===DESIGN));categories=cc;decor=mm.find(x=>x.id===DESIGN)?.material_images||[];real=mm.filter(x=>x.id!==DESIGN);build();libraryReady=true;$('notice').hidden=true;render()
+readGroups(mm.find(x=>x.id===DESIGN));categories=cc;decor=mm.find(x=>x.id===DESIGN)?.material_images||[];real=mm.filter(x=>x.id!==DESIGN);build();libraryReady=true;$('notice').hidden=true;render();if(!archiveHints.hidden)updateHints()
 }
 let restoring=true,pendingOpen=false;async function connect(){
 try{if(!window.supabase)throw Error('Не загрузилась библиотека Supabase')
@@ -1014,7 +1029,98 @@ toggleMenu.onclick=()=>menuState(toggleMenu.getAttribute('aria-expanded')!=='tru
 document.addEventListener('click',event=>{if(!toggleMenu.contains(event.target))menuState(false)})
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&toggleMenu.getAttribute('aria-expanded')==='true'){menuState(false);toggleMenu.focus()}})
 document.addEventListener('focusin',event=>{if(!event.target.closest('header'))menuState(false)})
-q.oninput=render;q.onkeydown=e=>{if(e.key==='Enter'){q.blur();root.scrollIntoView()}}
+const finder=$('finder'),archiveHints=$('archiveHints'),clearQuery=$('clearQuery')
+let submitted='',lookup=[],cursor=-1,delay
+function normalizeQuery(value){
+ return String(value??'').normalize('NFC').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+}
+function wordRoot(word){
+ if(!/^[а-я]{4,}$/.test(word))return word
+ const stem=word.replace(/(иями|ями|ами|ого|его|ому|ему|ыми|ими|ая|яя|ое|ее|ие|ые|ый|ий|ой|ую|юю|ом|ем|ым|им|ой|ей|ов|ев|ам|ям|ах|ях|а|я|е|ы|и|о|у|ю|ь)$/,'')
+ return stem.length>=3?stem:word
+}
+function indexArchive(){
+ lookup=rows.map((r,i)=>{
+  const title=normalizeQuery(r.title)
+  const text=normalizeQuery([title,paths[i],r.description,r.novelai_tags,r.style,r.season,r.country,r.era,...(r.colors||[]),...plainTags(r.tags),...data[i][8].map(n=>sets[n]),...(r.outfit_parts||[]).flatMap(p=>[p.title,p.part_type,p.description,p.novelai_tags])].join(' '))
+  return {i,title,text,roots:new Set(text.split(' ').map(wordRoot)),names:new Set(title.split(' ').map(wordRoot))}
+ })
+}
+function findArchive(raw){
+ const phrase=normalizeQuery(raw)
+ if(!phrase)return []
+ const words=[...new Set(phrase.split(' '))].map(w=>[w,wordRoot(w)])
+ const hits=[]
+ outer:for(const doc of lookup){
+  let score=doc.title===phrase?1000:doc.title.startsWith(phrase)?100:0
+  for(const [w,stem] of words){
+   if(doc.title.includes(w))score+=10
+   else if(doc.names.has(stem))score+=8
+   else if(doc.text.includes(w)||doc.roots.has(stem))score++
+   else continue outer
+  }
+  hits.push([doc.i,score])
+ }
+ return hits.sort((a,b)=>b[1]-a[1]).map(x=>x[0])
+}
+function closeHints(){
+ clearTimeout(delay);cursor=-1;archiveHints.hidden=true;archiveHints.replaceChildren()
+ q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant')
+}
+function resetQuery(){
+ closeHints();submitted='';q.value='';clearQuery.hidden=true
+}
+function searchPage(){
+ const ids=findArchive(submitted)
+ const label='По запросу «'+h(submitted)+'»'
+ root.innerHTML='<section class="searchPage">'+head('Результаты поиска')+'<div role="status">'+(!libraryReady?'Загружаем архив…':ids.length?label+' найдено: '+ids.length:label+' ничего не найдено.')+'</div>'+(ids.length?cards(ids):libraryReady?'<p>Попробуй другое название, цвет или стиль.</p>':'')+'</section>'
+}
+function submitSearch(){
+ const value=q.value.trim()
+ if(!value){go();return}
+ closeHints();q.blur();submitted=value;mode='Результаты поиска';activeGroup='';filters={};branch='';facet='';fold=false
+ render();window.scrollTo(0,0)
+}
+function updateHints(){
+ closeHints()
+ const raw=q.value.trim()
+ if(!raw||!finder.contains(document.activeElement))return
+ const ids=findArchive(raw)
+ let html=!libraryReady?'<div class="hintNote">Загружаем архив…</div>':!ids.length?'<div class="hintNote">По запросу «'+h(raw)+'» ничего не найдено.</div>':
+ '<button id="hint0" role="option" type="button" class="viewHits">Все результаты · '+ids.length+' <span>→</span></button>'+
+ ids.slice(0,5).map((i,n)=>'<button role="option" type="button" id="hint'+(n+1)+'" data-item="'+i+'">'+thumb(i)+'<span><b>'+h(rows[i].title)+'</b><small>'+h(paths[i].split('/').join(' › ')||(rows[i].is_outfit?'Образы':'Каталог'))+'</small></span></button>').join('')
+ archiveHints.innerHTML=html;archiveHints.hidden=false;archiveHints.scrollTop=0;q.setAttribute('aria-expanded','true')
+}
+function scheduleHints(){
+ closeHints();clearQuery.hidden=!q.value
+ if(!q.value){if(submitted)go();return}
+ delay=setTimeout(updateHints,110)
+}
+finder.onsubmit=e=>{e.preventDefault();submitSearch()}
+clearQuery.onclick=()=>{q.blur();go()}
+q.oninput=scheduleHints
+q.onfocus=()=>{if(q.value.trim()!==submitted)scheduleHints()}
+q.onclick=()=>{if(q.value&&archiveHints.hidden)updateHints()}
+q.onkeydown=e=>{
+ if(e.isComposing)return
+ if(e.key==='Escape'){e.preventDefault();closeHints();return}
+ if(e.key==='Enter'){e.preventDefault();const button=archiveHints.querySelectorAll('button')[cursor];if(button)button.click();else submitSearch();return}
+ if(!['ArrowDown','ArrowUp'].includes(e.key))return
+ e.preventDefault();if(archiveHints.hidden)updateHints()
+ const buttons=archiveHints.querySelectorAll('button');if(!buttons.length)return
+ cursor=cursor<0?(e.key==='ArrowDown'&&buttons.length>1?1:buttons.length-1):(cursor+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length
+ buttons.forEach((b,n)=>b.setAttribute('aria-selected',String(n===cursor)))
+ q.setAttribute('aria-activedescendant',buttons[cursor].id);buttons[cursor].scrollIntoView({block:'nearest'})
+}
+archiveHints.onmousedown=e=>e.preventDefault()
+archiveHints.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(!b.hasAttribute('data-item'))return submitSearch()
+ const i=Number(b.dataset.item);closeHints();q.blur();detail(i)
+}
+document.addEventListener('pointerdown',e=>{if(!finder.contains(e.target))closeHints()})
+document.addEventListener('focusin',e=>{if(!finder.contains(e.target))closeHints()})
+
 render()
 const sdk=document.createElement('script')
 sdk.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
