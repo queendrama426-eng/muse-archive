@@ -764,11 +764,7 @@ const tree={
  Современная:leaves('Повседневная|Нарядная|Вечерняя|Нижнее бельё|Купальники|Домашняя|Спортивная|Деловая|Уличная'),
  Историческая:{Китай:leaves('Династия Хань|Династия Тан|Династия Мин|Династия Цин|Ханьфу'),Япония:leaves('Хэйан|Эдо|Мэйдзи|Традиционная одежда'),Корея:leaves('Три государства|Корё|Чосон'),'Славянская одежда':leaves('Древняя Русь|Средневековая Русь|Народные костюмы'),Европа:leaves('Средневековье|Возрождение|Барокко|Рококо|Викторианская эпоха'),'Российская империя':leaves('Дворянские наряды|Крестьянская одежда|Купеческие наряды|Бальные платья')},
  Фэнтези:leaves('Эльфийская одежда|Ведьминские наряды|Магическая академия|Королевские наряды|Фэнтези-принцессы|Тёмное фэнтези|Лесная магия|Сказочные наряды|Волшебные существа|Военные наряды|Кочевники и странники')},
- Обувь:{Современная:leaves('Повседневная|Каблуки|Кроссовки|Ботинки|Сапоги|Домашняя'),Историческая:leaves('Япония|Китай|Корея|Европа|Славянская'),Фэнтези:leaves('Магическая|Эльфийская|Королевская|Странническая')},
- Причёски:leaves('Распущенные волосы|Собранные причёски|Косы|Хвосты|Пучки|Сложные причёски|Короткие стрижки|Причёски с украшениями'),
- Украшения:leaves('Серьги|Кольца|Ожерелья|Кулоны|Браслеты|Диадемы|Короны|Заколки|Украшения для волос|Украшения для лица'),
- Аксессуары:leaves('Сумки|Ремни|Перчатки|Шляпы|Вуали|Маски|Зонты|Веера|Очки|Пояса|Накидки|Платки'),
- Образы:{Исторические:leaves('Китай|Япония|Корея|Европа|Российская империя'),Современные:leaves('Вечерние|Повседневные'),Фэнтези:leaves('Эльфы|Ведьмы|Принцессы|Странники')}
+ Обувь:null, Причёски:null, Украшения:null, Аксессуары:null, Образы:null
 }
 const paths=[]
 let branch='',facet='',fold=false
@@ -776,6 +772,7 @@ const allPaths=[]
 function inside(i,p){return !p||allPaths[i].some(path=>path===p||path.startsWith(p+'/'))}
 function pick(p){if(p&&p===branch&&(!p.startsWith('Одежда')||!categories.some(c=>pathFor(c.id).startsWith(p+'/'))))return;branch=p===branch?p.split('/').slice(0,-1).join('/'):p;fold=false;facet='';render()}
 function nodes(o,p,ids){return Object.entries(o).map(([label,sub],i)=>{
+if(!p&&label!=='Одежда')sub=null
 let key=p?p+'/'+label:label,active=branch===key||branch.startsWith(key+'/'),count=ids.filter(j=>inside(j,key)).length
 return '<div class="twig"><button class="node '+(active?'chosen':'')+'" data-key="'+h(key)+'" onclick="pick(this.dataset.key)" '+(sub?'aria-expanded="'+active+'"':'')+'>'+(!p?cover(cats.indexOf(label)):smallCover(key))+'<span>'+h(label)+'</span><small>'+count+'</small>'+(sub?'<i></i>':'')+'</button>'+(active&&sub?'<div class="children">'+nodes(sub,key,ids)+'</div>':'')+'</div>'
 }).join('')}
@@ -1060,7 +1057,7 @@ if(!modal.open)modal.showModal();modal.scrollTop=0;if(list.length)attachParts(li
 }
 function homePage(){
 let ids=data.map((_,i)=>i),popular=live?ids.filter(i=>rows[i].is_popular):[],recent=ids.slice(0,6)
-root.innerHTML='<section>'+head('Категории','Каталог')+'<div class="grid">'+cats.map((c,i)=>'<button class="tile cat" onclick="go(cats['+i+'])">'+cover(i)+'<span>'+h(c)+'</span></button>').join('')+'</div></section>'+(libraryReady&&groupsList.some(g=>g.home)?'<section>'+head('Коллекции','Коллекции')+collections(true)+'</section>':'')+(popular.length?'<section>'+head('Популярное')+cards(popular.slice(0,6))+'</section>':'')+(recent.length?'<section>'+head('Недавно добавлено','Каталог')+cards(recent)+'</section>':'')+'<section class="banner'+(!libraryReady?' pendingArt':'')+'"><h2>Готовые образы персонажей</h2><button class="pill" onclick="go(\'Образы\')">Смотреть образы</button></section>'+publicCredits()
+root.innerHTML='<section>'+head('Категории','Каталог')+'<div class="grid">'+cats.map((c,i)=>'<button class="tile cat" onclick="go(cats['+i+'])">'+cover(i)+'<span>'+h(c)+'</span></button>').join('')+'</div></section>'+(libraryReady&&groupsList.some(g=>g.home)?'<section>'+head('Коллекции','Коллекции')+collections(true)+'</section>':'')+(popular.length?'<section>'+head('Популярное')+cards(popular.slice(0,6))+'</section>':'')+(recent.length?'<section>'+head('Недавно добавлено','Каталог')+cards(recent)+'</section>':'')+'<section class="banner'+(!libraryReady?' pendingArt':'')+'"><h2>Избранное ♡</h2><button class="pill" onclick="go(\'Избранное\')">Открыть избранное</button></section>'+publicCredits()
 }
 
 const panel=$('panel'),box=$('box')
@@ -1548,18 +1545,18 @@ if(lower&&configImage(1))lower.insertAdjacentHTML('afterbegin',framed(configImag
 function styleMenu(message=''){
 if(localImage){URL.revokeObjectURL(localImage);localImage=''}
 candidate=null;pageKind='design';backToGroups=false
-slots=[{label:'Главный баннер',n:0},{label:'Готовые образы персонажей',n:1},...groupsList.map((g,i)=>({label:g.title,n:g.slot,group:g,index:i})),...categories.filter(c=>!c.parent_id).map(c=>({label:c.name,category:c}))]
+slots=[{label:'Главный баннер',n:0},{label:'Избранное ♡',n:1},...groupsList.map((g,i)=>({label:g.title,n:g.slot,group:g,index:i})),...categories.filter(c=>!c.parent_id).map(c=>({label:c.name,category:c}))]
 let list=(from,to)=>'<div class="swatches">'+slots.slice(from,to).map((s,i)=>{
 let n=from+i,path=s.category?s.category.image_url:s.group?groupPath(s.group):configImage(s.n)
 let thumb=path?framed(path,s.label):n<2?'<span class="defaultArt d'+n+'"></span>':s.group?setCover(s.index):cover(n-2-sets.length)
-return '<button class="swatch" onclick="designEdit('+n+')">'+thumb+'<span>'+h(n===1?'Нижний баннер · Образы':s.label)+'</span></button>'}).join('')+'</div>'
+return '<button class="swatch" onclick="designEdit('+n+')">'+thumb+'<span>'+h(n===1?'Нижний баннер · Избранное':s.label)+'</span></button>'}).join('')+'</div>'
 showPanel('Оформление','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(\'cats\')">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip chosen">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="reset" onclick="logout()">Выйти</button></div><h3>Баннеры</h3>'+list(0,2)+'<h3>Основные категории</h3>'+list(2+sets.length)+'<h3>Коллекции</h3>'+list(2,2+sets.length)+'<p class="small">Обложки подкатегорий можно менять во вкладке «Категории».</p>')
 note(message)}
 function designEdit(i){
 chosen=slots[i];let path=chosen.category?chosen.category.image_url:chosen.group?groupPath(chosen.group):configImage(chosen.n)
 candidate=null;let [x,y,z]=framing(path),wide=i<2
 let preview=(shape)=>'<div class="sample '+shape+'">'+(path?framed(path):wide?'<span class="defaultArt d'+i+'"></span>':chosen.group?setCover(chosen.index):cover(i-2-sets.length))+'<strong>'+h(i===0?'Muse Archive':chosen.label)+'</strong></div>'
-showPanel(chosen.label,'<form id="designForm">'+(i===1?'<p class="guide">Фон нижнего баннера на главной, перед подвалом сайта. Кнопка «Смотреть образы» ведёт в «Образы». Одно фото для всех экранов.</p>':'')+'<div class="sampleSet">'+(wide?'<small>Компьютер</small>':'')+preview(i===0?'wide':i===1?'short':chosen.group?'collection':'square')+(wide?'<small>Телефон</small>'+preview(i===0?'phone':'phone lower'):'')+'</div><label>Выбрать изображение<input type="file" id="designFile" accept="image/jpeg,image/png,image/webp,image/gif"></label><span class="small">'+(wide?'Лучше широкое фото с главным объектом справа.':chosen.group?'Подойдёт горизонтальное фото 4:3.':'Лучше вертикальное фото 4:5.')+' JPG, PNG, GIF или WebP до 20 МБ.</span>'+cropControls(x,y,z,!!path)+'<div class="tools sticky"><button class="pill" id="applyDesign" disabled>Сохранить</button><button type="button" class="chip" onclick="if(leave())returnDesign()">Назад</button></div>'+(path?'<button type="button" class="danger" onclick="if(confirm(\'Вернуть исходное оформление?\'))task(()=>storeDesign(true))">Вернуть исходное изображение</button>':'')+'</form>')
+showPanel(chosen.label,'<form id="designForm">'+(i===1?'<p class="guide">Фон нижнего баннера на главной, перед подвалом сайта. Кнопка «Открыть избранное» показывает каждому его сохранённые вещи и образы. Одно фото для всех экранов.</p>':'')+'<div class="sampleSet">'+(wide?'<small>Компьютер</small>':'')+preview(i===0?'wide':i===1?'short':chosen.group?'collection':'square')+(wide?'<small>Телефон</small>'+preview(i===0?'phone':'phone lower'):'')+'</div><label>Выбрать изображение<input type="file" id="designFile" accept="image/jpeg,image/png,image/webp,image/gif"></label><span class="small">'+(wide?'Лучше широкое фото с главным объектом справа.':chosen.group?'Подойдёт горизонтальное фото 4:3.':'Лучше вертикальное фото 4:5.')+' JPG, PNG, GIF или WebP до 20 МБ.</span>'+cropControls(x,y,z,!!path)+'<div class="tools sticky"><button class="pill" id="applyDesign" disabled>Сохранить</button><button type="button" class="chip" onclick="if(leave())returnDesign()">Назад</button></div>'+(path?'<button type="button" class="danger" onclick="if(confirm(\'Вернуть исходное оформление?\'))task(()=>storeDesign(true))">Вернуть исходное изображение</button>':'')+'</form>')
 $('designFile').onchange=async e=>{
 let file=e.target.files[0];if(!file)return
 candidate=null;$('applyDesign').disabled=true;dirty=true
