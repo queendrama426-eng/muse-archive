@@ -459,7 +459,8 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 #root img.uploaded:not(.artLoaded){opacity:0}
 #root .node img.art{flex:none;width:44px;height:44px;object-fit:cover}
 .refine{margin-bottom:20px;max-width:680px}
-.facets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.facets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:940px){.facets{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .refine button{font:500 14px/1.3 system-ui;color:#eee3ec;border:1px solid #554452;border-radius:14px;background:linear-gradient(150deg,#231c26,#110e15);padding:9px 13px;overflow-wrap:anywhere;min-height:40px}
 .facets button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:45px;padding:5px 2px}
 .facets svg{width:17px;height:17px;fill:none;stroke:#e2bbd4;stroke-width:1.55;stroke-linecap:round}
@@ -504,6 +505,45 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 #editor .otherCats label{display:flex;align-items:center;gap:8px;margin:0;padding:10px 0;font:15px system-ui}
 #extraList button{padding:9px 12px;border-radius:12px;background:#392a38;color:#ffe1ed;margin:3px 0;text-align:left}
 #extraCount{color:#ecc8e4}
+#cutDialog{width:min(94vw,620px);padding:14px;background:#100b12;color:#f8eaf5;border:1px solid #735668;overflow:auto}
+#cutDialog h2{font:26px var(--type)}
+#cutDialog p,.cutPreview,.part small{font:14px/1.45 system-ui;color:#e3c9dc;margin:10px 0}
+.cutStage{position:relative;width:min(100%,calc(54dvh * var(--ratio)));margin:auto;touch-action:none;user-select:none;overflow:hidden;border-radius:12px}
+.cutStage img{display:block;width:100%;height:auto;pointer-events:none}
+.cutFrame{position:absolute;border:2px solid #ffbad9;box-shadow:0 0 0 80vmax #11091588,inset 0 0 0 1px #49213566;cursor:move}
+.cutFrame i{position:absolute;width:36px;height:36px;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:nwse-resize}
+.cutFrame i:after{content:'';width:14px;height:14px;background:white;border-radius:100%;box-shadow:0 0 5px #581437}
+.cutFrame [data-edge^=r]{left:100%}.cutFrame [data-edge^=l]{left:0}
+.cutFrame [data-edge$=b]{top:100%}.cutFrame [data-edge$=t]{top:0}
+.cutFrame [data-edge=lb],.cutFrame [data-edge=rt]{cursor:nesw-resize}
+.cutStage.placing .cutFrame{opacity:.2}.cutStage.placing{cursor:crosshair}
+.cutActions{margin-top:14px;gap:6px;flex-wrap:wrap}
+#cutDialog .cutActions button{font:500 14px system-ui;padding:12px}
+.cutTools{margin:12px 0}.cutPreview canvas{max-width:100%;max-height:180px;display:block;margin:10px auto;border-radius:12px}
+.cutPreview button,.partZoom{font:14px system-ui;color:#efcfe2;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
+#modal .pinLayer{grid-row:1;grid-column:1/-1;position:relative;pointer-events:none;z-index:2;visibility:hidden}
+#modal .album:has(.pinLayer) .photo:first-child{grid-row:1;grid-column:1/-1}
+#modal .album:has(.artLoaded:first-child) .pinLayer{visibility:visible}
+#modal .album .heart{z-index:3}
+.pinLayer button,.cutDot{width:40px;height:40px;position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:auto;background:none;padding:0;border:none}
+.cutDot{pointer-events:none}
+.pinLayer button:before,.cutDot:before{content:'';width:11px;height:11px;border-radius:50%;background:white;box-shadow:0 0 0 5px #b15d8dbb,0 0 0 6px #fff9,0 2px 12px 6px #30152666}
+.pinLayer [aria-pressed=true]:before{box-shadow:0 0 0 8px #c06295cf,0 0 0 9px #fff,0 0 17px 9px #ffafd570}
+@media(prefers-reduced-motion:no-preference){.pinLayer button:before{animation:pinGlimmer 2.8s ease-in-out infinite alternate}@keyframes pinGlimmer{to{transform:scale(1.13)}}}
+.partRail{display:flex;gap:8px;overflow-x:auto;position:relative;margin:12px 0}
+.partRail button{flex:0 0 clamp(54px,21%,84px);padding:2px;border:2px solid transparent;border-radius:15px;overflow:hidden}
+.partRail button[aria-pressed=true]{border-color:#f1adce;background:#542940}
+#modal .partRail .art{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+#modal .partInfo h3{margin:8px 0;font:25px var(--type);overflow-wrap:anywhere}
+#modal .partInfo{margin-bottom:16px}
+#components .part{scroll-margin-top:12px}
+#components .part .cutTools .pill{white-space:normal;max-width:100%;font-size:15px}
+#components .part select{max-width:100%;min-width:0}
+#modal .pinLayer button{max-width:none;overflow:visible}
+#modal .album:has(.pinLayer) .photo:first-child:after{display:none}
+#modal .album:has(.pinLayer) .heart{top:5px;right:5px}
+#modal .pinLayer:has(button:focus-visible){z-index:5}
+#modal .album:has(.pinLayer) img.artLoaded{touch-action:pan-y pinch-zoom}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -697,7 +737,7 @@ const paths=[]
 let branch='',facet='',fold=false
 const allPaths=[]
 function inside(i,p){return !p||allPaths[i].some(path=>path===p||path.startsWith(p+'/'))}
-function pick(p){if(p&&p===branch&&!categories.some(c=>pathFor(c.id).startsWith(p+'/')))return;filters={};branch=p===branch?p.split('/').slice(0,-1).join('/'):p;fold=false;facet='';render()}
+function pick(p){if(p&&p===branch&&!categories.some(c=>pathFor(c.id).startsWith(p+'/')))return;branch=p===branch?p.split('/').slice(0,-1).join('/'):p;fold=false;facet='';render()}
 function nodes(o,p,ids){return Object.entries(o).map(([label,sub],i)=>{
 let key=p?p+'/'+label:label,active=branch===key||branch.startsWith(key+'/'),count=ids.filter(j=>inside(j,key)).length
 return '<div class="twig"><button class="node '+(active?'chosen':'')+'" data-key="'+h(key)+'" onclick="pick(this.dataset.key)" '+(sub?'aria-expanded="'+active+'"':'')+'>'+(!p?cover(cats.indexOf(label)):smallCover(key))+'<span>'+h(label)+'</span><small>'+count+'</small>'+(sub?'<i></i>':'')+'</button>'+(active&&sub?'<div class="children">'+nodes(sub,key,ids)+'</div>':'')+'</div>'
@@ -709,14 +749,14 @@ const area='<div class="refine"></div><div class="matches" aria-live="polite"></
 function init(){
  const bar=root.querySelector('.refine'),out=root.querySelector('.matches')
  if(!bar)return
- const groups={5:'Стиль',6:'Цвет',7:'Сезон'}
- const values=(i,k)=>k==='6'?split(data[i][6]):[String(data[i][k]||'').trim()].filter(Boolean)
+ const groups={style:'Стиль',season:'Сезон',era:'Эпоха',country:'Страна'}
+ const values=(i,k)=>[String(rows[i]?.[k]||'').trim()].filter(Boolean)
  const opts=Object.fromEntries(Object.keys(groups).map(k=>[k,[...new Set(scoped.flatMap(i=>values(i,k)))].sort((a,b)=>a.localeCompare(b,'ru'))]))
- const icons={5:'M10 2Q10 10 2 11Q10 12 10 20Q11 12 18 11Q11 10 10 2ZM18 2v5m-2.5-2.5h5',6:'M12 2C8 8 5 10 5 14a7 7 0 0 0 14 0c0-4-3-6-7-12ZM8 14q0 3 3 4',7:'M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'}
+ const icons={style:'M10 2Q10 10 2 11Q10 12 10 20Q11 12 18 11Q11 10 10 2ZM18 2v5m-2.5-2.5h5',era:'M5 3h14M5 21h14M7 3v3c0 3 3 4 5 6-2 2-5 3-5 6v3m10-18v3c0 3-3 4-5 6 2 2 5 3 5 6v3M8 18h8',country:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2C6 7 6 17 12 22 18 17 18 7 12 2Z',season:'M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'}
  function update(results=true,focus=''){
  const ids=scoped.filter(i=>Object.entries(filters).every(([k,v])=>values(i,k).includes(v)))
  bar.innerHTML='<div class="facets">'+Object.entries(groups).map(([k,v])=>`<button data-k="${k}" aria-expanded="${facet===k}" class="${filters[k]?'applied':''}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>${v}<i></i></button>`).join('')+'</div>'+
- (facet?'<div class="variants" role="group" aria-label="'+groups[facet]+'">'+(opts[facet].map((v,n)=>'<button data-n="'+n+'" aria-pressed="'+(filters[facet]===v)+'">'+h(v)+'</button>').join('')||'Для этих материалов '+groups[facet].toLowerCase()+' пока не указан.')+'</div>':'')+
+ (facet?'<div class="variants" role="group" aria-label="'+groups[facet]+'">'+(opts[facet].map((v,n)=>'<button data-n="'+n+'" aria-pressed="'+(filters[facet]===v)+'">'+h(v)+'</button>').join('')||'В этой подборке пока нет значений для фильтра «'+groups[facet]+'».')+'</div>':'')+
  (Object.keys(filters).length?'<div class="appliedList">'+Object.entries(filters).map(([k,v])=>'<button data-remove="'+k+'" aria-label="Убрать фильтр '+groups[k]+' '+h(v)+'">'+h(v)+' ×</button>').join('')+'<button data-clear>Сбросить</button></div>':'')
  if(results)out.innerHTML=ids.length?cards(ids):'<p class="empty">'+(!libraryReady?'Загружаем архив…':!scoped.length?'Здесь пока нет материалов.':'По этим фильтрам ничего не найдено.')+'</p>'
  if(focus)bar.querySelector('[data-k="'+focus+'"]').focus({preventScroll:true})
@@ -725,7 +765,7 @@ function init(){
  const b=e.target.closest('button');if(!b)return
  const {k,n,remove}=b.dataset
  if(k){facet=facet===k?'':k;update(false,k);return}
- const focus=remove||facet||'5'
+ const focus=remove||facet||'style'
  if(remove)delete filters[remove]
  else if(n!==undefined){const v=opts[facet][n];if(filters[facet]===v)delete filters[facet];else filters[facet]=v}
  else filters={}
@@ -852,8 +892,8 @@ const partPrompts=list.some(p=>String(p.prompt||'').trim())
 const jump=hasPrompt?'Промтик ♡':''
 const promptHTML='<div class="promptStart">'+(hasPrompt?'':'<p class="noPrompt">'+(partPrompts?'Промты есть у отдельных вещей. Выбери вещь в составе образа.':'Промтик пока не добавлен ♡')+'</p>')+realBlocks(m)+'</div>'
 let pictures=imgs.filter(x=>x.image_url).map((x,n)=>'<button class="tile photo" data-path="'+h(x.image_url)+'" onclick="zoomFile(this)">'+photo(x.image_url,m.title)+'</button>').join('')
-modal.innerHTML='<div class="row bar">'+(j<0?'<b>'+h(pathFor(a.category_id).split('/').pop())+'</b>':'<button onclick="liveDetail('+i+');modal.scrollTop=prior">‹ К образу</button>')+(jump?'<button class="jump" onclick="promptJump()">'+jump+' ↓</button>':'')+'<button class="close" aria-label="Закрыть" onclick="modal.close()">×</button></div><div class="detail"><div><div class="album">'+pictures+(j<0?like(i):'')+'</div></div><div><h2>'+h(m.title)+'</h2>'+materialBadges(a,m)+promptHTML+(list.length?'<h3>Состав образа</h3>'+list.map((p,n)=>'<button class="piece" onclick="prior=modal.scrollTop;liveDetail('+i+','+n+')">'+photo(p.image_url,p.title)+'<span><b>'+h(p.part_type)+'</b><em>'+h(p.title)+'</em></span><i></i></button>').join('') :'')+'</div></div>'
-if(!modal.open)modal.showModal();modal.scrollTop=0
+modal.innerHTML='<div class="row bar">'+(j<0?'<b>'+h(pathFor(a.category_id).split('/').pop())+'</b>':'<button onclick="liveDetail('+i+');modal.scrollTop=prior">‹ К образу</button>')+(jump?'<button class="jump" onclick="promptJump()">'+jump+' ↓</button>':'')+'<button class="close" aria-label="Закрыть" onclick="modal.close()">×</button></div><div class="detail"><div><div class="album">'+pictures+(j<0?like(i):'')+'</div></div><div><h2>'+h(m.title)+'</h2>'+materialBadges(a,m)+promptHTML+(list.length&&!list.some(pinOf)?'<h3>Состав образа</h3>'+list.map((p,n)=>'<button class="piece" onclick="prior=modal.scrollTop;liveDetail('+i+','+n+')">'+photo(p.image_url,p.title)+'<span><b>'+h(p.part_type)+'</b><em>'+h(p.title)+'</em></span><i></i></button>').join('') :'')+'</div></div>'
+if(list.length)attachParts(list);if(!modal.open)modal.showModal();modal.scrollTop=0
 }
 function homePage(){
 let ids=data.map((_,i)=>i),popular=live?ids.filter(i=>rows[i].is_popular):[],recent=ids.slice(0,6)
@@ -956,8 +996,162 @@ let visited=new Set()
 for(let key=parent;key&&!visited.has(key);key=cat(key)?.parent_id){visited.add(key);treeState.open.add(key)}
 await finish('Категория сохранена.')
 })}}
+// Preserve the order and two 0–1000 normalized coordinates in a sortable integer.
+// Legacy values below one million represent unmarked items.
+function pinOf(p){
+ const n=Number(p.sort_order)||0
+ if(n<1000000)return null
+ const v=n%1000000
+ return v?{x:Math.floor(v/1000)/1000,y:v%1000/1000}:null
+}
+function partOrder(i,p){
+ const q=x=>Math.min(999,Math.max(1,Math.round(x*1000)))
+ return (i+1)*1000000+(p?q(p.x)*1000+q(p.y):0)
+}
+function outfitSource(){
+ const form=$('editor')
+ return form.querySelector('[name=keep_gallery]:checked')?.value||form.querySelector('[name=gallery]').files[0]
+}
+function setupPart(el,x){
+ const type=el.querySelector('select'),file=el.querySelector('[name=piece]')
+ el.pin=pinOf(x);el.srcRef=outfitSource()
+ const tools=document.createElement('div')
+ tools.className='cutTools'
+ tools.innerHTML='<button class="pill cutStart" type="button">✧ Выделить на фото</button><div class="cutPreview"></div>'
+ file.closest('fieldset').before(tools)
+ const preview=tools.lastElementChild
+ function resetCut(){el.cut=null;el.pin=null;preview.replaceChildren();file.closest('fieldset').hidden=false}
+ file.addEventListener('change',resetCut)
+ if(el.pin)preview.textContent='Точка на обложке сохранена'
+ tools.firstElementChild.onclick=()=>openCut(el,preview,resetCut)
+ const catalog=document.createElement('div')
+ file.closest('fieldset').querySelector('[name=keep_piece]')?.addEventListener('change',e=>{if(!e.target.checked){el.pin=null;preview.replaceChildren()}else if(!file.files.length){el.pin=pinOf(x)}})
+ const existing=x.image_url&&real.find(a=>!a.is_outfit&&a.material_images?.some(im=>im.image_url===x.image_url))
+ catalog.innerHTML='<label><input type="checkbox" name="copyToCatalog"> Добавить в каталог</label><div hidden><label>Категория вещи<select name="copyCategory"></select></label><small>Появится отдельная карточка. В дальнейшем редактируй её отдельно. При сохранении в черновики карточка тоже будет черновиком.</small></div>'
+ const toggle=catalog.querySelector('input'),section=catalog.lastElementChild,select=catalog.querySelector('select')
+ function choices(){
+  select.replaceChildren()
+  categories.filter(c=>pathFor(c.id).split('/')[0]===type.value).sort((a,b)=>displayPath(a.id).localeCompare(displayPath(b.id),'ru')).forEach(c=>select.add(new Option(displayPath(c.id),c.id)))
+ }
+ toggle.onchange=()=>{section.hidden=!toggle.checked;if(toggle.checked)choices()}
+ type.onchange=()=>{if(toggle.checked)choices()}
+ if(existing){catalog.textContent='Отдельная карточка уже создана · '+existing.title}
+ el.querySelector('.danger').before(catalog)
+}
+async function openCut(el,preview,reset){
+ const ref=outfitSource()
+ if(!ref){note('Сначала добавь общее фото образа.');return}
+ const dlg=document.createElement('dialog')
+ dlg.id='cutDialog'
+ dlg.innerHTML=`<div class="row"><h2>Выделить деталь</h2><button class="close" aria-label="Закрыть">×</button></div>
+ <p role="status">Загружаем фото…</p>
+ <div class="cutStage" hidden><img alt="Обложка образа"><div class="cutFrame"><i data-edge="lt"></i><i data-edge="rt"></i><i data-edge="lb"></i><i data-edge="rb"></i></div><b class="cutDot"></b></div>
+ <div class="row cutActions"><button class="glass" disabled>Поставить точку</button><button class="pill" disabled>Готово</button></div>`
+ document.body.append(dlg)
+ const stage=dlg.querySelector('.cutStage'),image=stage.querySelector('img'),rect=stage.querySelector('.cutFrame'),dot=stage.querySelector('b'),msg=dlg.querySelector('p')
+ const [cancel,mark,apply]=dlg.querySelectorAll('button')
+ let url,placing=false,drag=null
+ cancel.onclick=()=>dlg.close()
+ dlg.onclose=()=>{if(url)URL.revokeObjectURL(url);dlg.remove()}
+ dlg.showModal()
+ try{
+  const blob=typeof ref==='string'?await checked(bucket().download(ref)):ref
+  if(!dlg.open)return
+  url=URL.createObjectURL(blob);image.src=url;await image.decode()
+ }catch{msg.textContent='Не удалось открыть фото. Попробуй другое изображение.';return}
+ if(!dlg.open)return
+ stage.style.setProperty('--ratio',image.naturalWidth/image.naturalHeight)
+ stage.hidden=false;mark.disabled=apply.disabled=false
+ const box={...(el.srcRef===ref&&el.cutBox||{l:.15,r:.85,t:.12,b:.61})}
+ let pin=el.srcRef===ref&&el.pin?{...el.pin}:null
+ const clamp=(n,min=0,max=1)=>Math.min(max,Math.max(min,n))
+ const pct=v=>100*v+'%'
+ const center=()=>({x:(box.l+box.r)/2,y:(box.t+box.b)/2})
+ function paint(){
+  Object.assign(rect.style,{left:pct(box.l),top:pct(box.t),width:pct(box.r-box.l),height:pct(box.b-box.t)})
+  const p=pin||center()
+  Object.assign(dot.style,{left:pct(p.x),top:pct(p.y)})
+  stage.classList.toggle('placing',placing)
+  msg.textContent=placing?'Коснись вещи на фото, чтобы поставить точку.':'Двигай рамку за середину, меняй размер за углы.'
+  mark.textContent=placing?'К рамке':'Поставить точку'
+ }
+ paint()
+ mark.onclick=()=>{placing=!placing;paint()}
+ const point=e=>{const r=stage.getBoundingClientRect();return {x:clamp((e.clientX-r.left)/r.width),y:clamp((e.clientY-r.top)/r.height)}}
+ stage.onpointerdown=e=>{
+  if(drag||!e.isPrimary)return
+  e.preventDefault()
+  const p=point(e)
+  if(placing){pin=p;placing=false;paint();return}
+  if(!rect.contains(e.target))return
+  stage.setPointerCapture(e.pointerId)
+  drag={...p,...box,id:e.pointerId,edge:e.target.dataset.edge}
+ }
+ stage.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const p=point(e),dx=p.x-drag.x,dy=p.y-drag.y,d=drag
+  const w=Math.min(.35,44/stage.clientWidth),ht=Math.min(.35,44/stage.clientHeight)
+  if(!d.edge){
+   box.l=clamp(d.l+dx,0,1-d.r+d.l);box.r=box.l+d.r-d.l
+   box.t=clamp(d.t+dy,0,1-d.b+d.t);box.b=box.t+d.b-d.t
+  }else{
+   if(d.edge.includes('l'))box.l=clamp(d.l+dx,0,d.r-w);else box.r=clamp(d.r+dx,d.l+w,1)
+   if(d.edge.includes('t'))box.t=clamp(d.t+dy,0,d.b-ht);else box.b=clamp(d.b+dy,d.t+ht,1)
+  }
+  if(Math.abs(dx)+Math.abs(dy)>.003){pin=null;paint()}
+ }
+ stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=()=>drag=null
+ apply.onclick=async()=>{
+  apply.disabled=true
+  try{
+   const W=image.naturalWidth,H=image.naturalHeight,w=W*(box.r-box.l),ht=H*(box.b-box.t)
+   const scale=Math.min(1,2000/Math.max(w,ht)),canvas=document.createElement('canvas')
+   canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(ht*scale))
+   canvas.getContext('2d').drawImage(image,W*box.l,H*box.t,w,ht,0,0,canvas.width,canvas.height)
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.94))
+   if(!dlg.open)return
+   if(!blob)throw Error()
+   el.cut=new File([blob],'detail.'+formats[blob.type],{type:blob.type})
+   el.pin=pin||center();el.cutBox={...box};el.srcRef=ref
+   el.querySelector('[name=piece]').value=''
+   el.querySelector('.files').hidden=true
+   const undo=document.createElement('button');undo.type='button';undo.textContent='Отменить выделение'
+   undo.onclick=()=>{reset();el.cutBox=null;dirty=true}
+   preview.replaceChildren(canvas,undo);dirty=true;note('');dlg.close()
+  }catch{msg.textContent='Не удалось вырезать фрагмент. Попробуй уменьшить рамку.';apply.disabled=false}
+ }
+}
+function attachParts(list){
+ const album=modal.querySelector('.album'),first=album.querySelector('.photo')
+ if(!first||!list.some(pinOf))return
+ const layer=document.createElement('div');layer.className='pinLayer';album.append(layer)
+ const rail=document.createElement('div');rail.className='partRail'
+ const info=document.createElement('div');info.className='partInfo';info.setAttribute('aria-live','polite')
+ album.after(rail,info)
+ function select(n,focus){
+  const p=list[n]
+  for(const btn of modal.querySelectorAll('[data-detail-n]'))btn.setAttribute('aria-pressed',+btn.dataset.detailN===n)
+  info.innerHTML='<h3>'+h(p.title)+'</h3>'+(realBlocks(p)||'<p class="noPrompt">Промтик пока не добавлен ♡</p>')+(p.image_url?'<button class="partZoom" data-path="'+h(p.image_url)+'" onclick="zoomFile(this)">Увеличить фото ↗</button>':'')
+  if(focus){
+   const thumb=rail.children[n];rail.scrollLeft=thumb.offsetLeft-rail.clientWidth/2+thumb.offsetWidth/2
+   const r=info.getBoundingClientRect(),bottom=modal.getBoundingClientRect().bottom
+   if(r.top+125>bottom)modal.scrollTop+=r.top+140-bottom
+  }
+ }
+ list.forEach((p,n)=>{
+  const pin=pinOf(p)
+  for(const container of pin?[layer,rail]:[rail]){
+   const btn=document.createElement('button');btn.dataset.detailN=n;btn.setAttribute('aria-label',p.title);btn.title=p.title
+   if(container===layer){btn.style.left=100*pin.x+'%';btn.style.top=100*pin.y+'%'}
+   else btn.innerHTML=photo(p.image_url,p.title)
+   btn.onclick=()=>select(n,true);container.append(btn)
+  }
+ })
+ select(0,false)
+}
+
 function addPart(x={}){
-let el=document.createElement('fieldset');el.className='part';el.originalPart=x;el.innerHTML='<legend>Деталь образа</legend><label>Тип<select name="part_type">'+demoCats.slice(0,5).map(c=>'<option '+(x.part_type===c?'selected':'')+'>'+c+'</option>').join('')+'</select></label>'+photoField('piece','Фото детали',[x.image_url])+textFields(x)+'<button class="danger" type="button" onclick="this.closest(\'.part\').remove();dirty=true">Убрать деталь</button>';$('components').append(el)}
+let el=document.createElement('fieldset');el.className='part';el.originalPart=x;el.innerHTML='<legend>Деталь образа</legend><label>Тип<select name="part_type">'+demoCats.slice(0,5).map(c=>'<option '+(x.part_type===c?'selected':'')+'>'+c+'</option>').join('')+'</select></label>'+photoField('piece','Фото детали',[x.image_url])+textFields(x)+'<button class="danger" type="button" onclick="this.closest(\'.part\').remove();dirty=true">Убрать деталь</button>';$('components').append(el);setupPart(el,x)}
 const suggestions={
 style:'Современный|Повседневный|Вечерний|Деловой|Спортивный|Уличный|Романтический|Винтаж|Минимализм|Бохо|Готика|Гранж|Y2K|Кокетт|Академический|Исторический|Традиционный|Фэнтези|Тёмное фэнтези|Эльфийский|Сказочный|Киберпанк',
 season:'Весна|Лето|Осень|Зима|Демисезон|Все сезоны',
@@ -1019,7 +1213,7 @@ function syncExtras(){
 function entryTags(x,f){return [...new Set([...plainTags(x.tags),...f.getAll('collection'),...f.getAll('extraCat').filter(id=>id!==f.get('category_id')&&cat(id)).map(id=>extraPrefix+id)])]}
 function edit(id,look=false){
 let x=real.find(a=>a.id===id)||{};editing=x;look=x.is_outfit??look
-showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+photoField('gallery','Фотографии · первая будет обложкой',(x.material_images||[]).map(y=>y.image_url),true)+picker('category_id',x.category_id,null,look)+extraPicker(x)+textFields(x)+'<details class="attributes"><summary>Дополнительно <small>· необязательно</small></summary><p class="small">Выбери нужные параметры. Остальные можно пропустить.</p><div class="attrGroup">'+attrPicker('style','Стиль',x.style)+attrPicker('season','Сезон',x.season)+attrPicker('era','Эпоха',x.era)+attrPicker('country','Страна',x.country)+'</div></details>'+'<fieldset><legend>Коллекции</legend>'+groupFields(x)+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true">Добавить деталь</button>':'')+actions(id,false)+'</form>')
+showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+photoField('gallery','Фотографии · первая будет обложкой',(x.material_images||[]).map(y=>y.image_url),true)+picker('category_id',x.category_id,null,look)+extraPicker(x)+textFields(x)+'<details class="attributes"><summary>Дополнительно <small>· необязательно</small></summary><p class="small">Выбери нужные параметры. Остальные можно пропустить.</p><div class="attrGroup">'+attrPicker('style','Стиль',x.style)+attrPicker('season','Сезон',x.season)+attrPicker('era','Эпоха',x.era)+attrPicker('country','Страна',x.country)+'</div></details>'+'<fieldset><legend>Коллекции</legend>'+groupFields(x)+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true;document.getElementById(&quot;components&quot;).lastElementChild.scrollIntoView({block:&quot;start&quot;})">Добавить деталь</button>':'')+actions(id,false)+'</form>')
 syncExtras();if(look)for(let p of x.outfit_parts||[])addPart(p)
 $('editor').onsubmit=e=>{e.preventDefault();if(!validPicker())return;task(()=>saveEntry(x,look,e.submitter?.value==='publish'))}
 }
@@ -1034,13 +1228,24 @@ function textRow(f){let title=f.get('title').trim();if(!title)throw Error('Ук�
 async function saveEntry(x,look,publish){
 let f=new FormData($('editor')),partsData=[],m={...textRow(f),category_id:f.get('category_id'),tags:entryTags(x,f),is_outfit:look,is_popular:f.has('popular'),published:false}
 for(let k of ['country','era','style','season'])m[k]=f.get(k).trim()
+const copies=[]
+if(look)for(const el of $('components').children){
+ if(el.pin&&el.srcRef!==outfitSource())throw Error('Обложка изменилась. Выдели детали заново на новом фото.')
+ if(el.querySelector('[name=copyToCatalog]:checked')&&!el.querySelector('[name=copyCategory]').value)throw Error('Выбери категорию вещи.')
+}
 let imgs=await upload(f,'gallery',true)
 if(publish&&!imgs.length)throw Error('Для публикации добавь фото.')
 if(look)for(let el of $('components').children){
 let pf=new FormData();for(let control of el.querySelectorAll('[name]')){if(control.type==='file'){for(let file of control.files)pf.append(control.name,file)}else if(control.type!=='checkbox'||control.checked)pf.append(control.name,control.value)}
+if(el.cut)pf.set('piece',el.cut)
 let image_url=(await upload(pf,'piece'))[0]||null
 if(publish&&!image_url)throw Error('Добавь фото каждой детали или сохрани черновик.')
-partsData.push({...textRow(pf),description:el.originalPart.description??'',novelai_tags:el.originalPart.novelai_tags??'',part_type:pf.get('part_type'),image_url,sort_order:partsData.length})}
+partsData.push({...textRow(pf),description:el.originalPart.description??'',novelai_tags:el.originalPart.novelai_tags??'',part_type:pf.get('part_type'),image_url,sort_order:partOrder(partsData.length,el.pin)})
+if(pf.has('copyToCatalog')){
+ if(!image_url)throw Error('Нужно фото для отдельной карточки.')
+ copies.push({...textRow(pf),category_id:pf.get('copyCategory'),image_url})
+}
+}
 if(publish&&look&&!partsData.length)throw Error('Добавь хотя бы одну деталь образа.')
 let id=x.id||crypto.randomUUID();note('Сохранение…')
 let result=await checked((x.id?db.from('materials').update(m).eq('id',id):db.from('materials').insert({...m,id})).select().single())
@@ -1050,7 +1255,17 @@ if(partsData.length)await checked(db.from('outfit_parts').insert(partsData.map(p
 for(let table of ['material_images','outfit_parts'])if(x[table]?.length)await checked(db.from(table).delete().in('id',x[table].map(o=>o.id)))
 if(publish)await checked(db.from('materials').update({published:true}).eq('id',id).select().single())
 }catch(e){throw Error('Запись могла сохраниться частично как черновик. Обнови страницу и проверь её перед повтором. '+e.message)}
-await finish(publish?'Опубликовано':'Черновик сохранён')}
+let created=0
+for(const {image_url,...fields} of copies){
+ try{
+  const material_id=crypto.randomUUID()
+  await checked(db.from('materials').insert({...fields,id:material_id,is_outfit:false,published:false}))
+  await checked(db.from('material_images').insert({material_id,image_url,sort_order:0}))
+  if(publish)await checked(db.from('materials').update({published:true}).eq('id',material_id).select().single())
+  created++
+ }catch{await finish('Образ сохранён. Создано отдельных карточек '+created+' из '+copies.length+'. Проверь черновики перед повтором.');return}
+}
+await finish((publish?'Опубликовано':'Черновик сохранён')+(created?' · Отдельных карточек '+created:''))}
 async function finish(message){dirty=false;branch='';filters={};facet='';try{await loadAll();dashboard(pageKind,message)}catch{box.innerHTML='';note('Изменения отправлены. Обнови страницу для проверки.')}}
 function removeEntry(){let c=pageKind==='cats',x=editing
 if(c&&(!x.parent_id||categories.some(a=>a.parent_id===x.id)||real.some(a=>a.category_id===x.id||extraIds(a).includes(x.id))))return note('Можно удалить только пустую подкатегорию.')
