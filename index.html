@@ -155,6 +155,34 @@ header #fav{margin-left:auto}header nav{margin-right:0}
 .night :is(.customHero,.customLower){opacity:0;transition:opacity .28s ease}
 .night :is(.customHero,.customLower).artLoaded{opacity:1}
 @media(max-width:680px){.night #top.pendingArt:not(.compact) .intro{padding-top:50vw}}
+
+#editor .attributes{border:1px solid var(--line);border-radius:16px;margin:12px 0;padding:0 12px}
+#editor .attributes summary{margin:0;padding:13px 0;color:var(--ice)}
+.attributes small{font-weight:400}
+.attributes p{margin-bottom:10px}
+.materialsGrid{align-items:start}
+.materialsGrid .item{min-width:0}
+.materialsGrid .item img.uploaded{width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;object-position:center}
+.materialsGrid .item .heart{position:static;flex-shrink:0;width:40px;height:40px;background:transparent}
+.materialsGrid .item .cardFoot{display:flex;align-items:center;gap:4px;padding:3px 4px 3px 10px}
+.materialsGrid .cardTitle{min-width:0;flex:1;text-align:left;font:15px/1.26 Georgia,serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.piece img.uploaded,#editor .mini img{object-fit:contain}
+.album .photo:first-child img.uploaded{height:auto;aspect-ratio:auto;max-height:70vh;object-fit:contain}
+@media(max-width:680px){main .grid.materialsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.materialsGrid .cardTitle{font-size:14px}}
+@media(max-width:360px){#editor .attributes .pair{grid-template-columns:1fr}}
+
+.attrGroup{display:grid;gap:8px;margin-bottom:12px}
+.attrBox{border:1px solid #354c62;border-radius:14px;background:#0e1c2a;min-width:0}
+.attrHead{display:flex;align-items:center;width:100%;padding:12px;gap:10px;text-align:left;min-height:48px}
+.attrHead span{margin-left:auto;color:var(--ice);overflow-wrap:anywhere;text-align:right}
+.attrHead:after{content:'';flex:none;width:7px;height:7px;transform:rotate(45deg);border:solid var(--ice);border-width:0 1px 1px 0;margin:0 3px 4px}
+.attrHead[aria-expanded=true]:after{transform:rotate(225deg)}
+.attrList{display:flex;gap:7px;flex-wrap:wrap;padding:6px 10px 12px;max-height:min(34vh,275px);overflow:auto;scrollbar-color:#668aaa #102030}
+.attrList button{padding:9px 13px;border:1px solid #496883;border-radius:21px;min-height:44px;font-size:15px;overflow-wrap:anywhere}
+.attrList button[aria-pressed=true]{background:#305475;border-color:#accfec}
+.attrList button:last-child{order:-1;color:var(--ice)}
+.attrList button:first-child{order:-2}
+#box .attrBox input:not([type=checkbox]){width:calc(100% - 20px);margin:0 10px 12px}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><nav><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button></nav><button class="glass" onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse Archive</h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -267,7 +295,7 @@ function keyOf(i){return live?rows[i].id:i}
 function thumb(i){return live?photo(rows[i].material_images[0]?.image_url,rows[i].title):art(data[i][0])}
 function like(i){let on=saved.includes(keyOf(i));return '<button class="heart '+(on?'on':'')+'" aria-label="Избранное — '+h(data[i][2])+'" aria-pressed="'+on+'" onclick="toggleFav('+i+')">'+(on?heart.replace('none','currentColor'):heart)+'</button>'}
 function toggleFav(i){let id=keyOf(i);saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);try{localStorage.museFav=JSON.stringify(saved)}catch{}render();if(modal.open){let pos=modal.scrollTop;detail(i);modal.scrollTop=pos}}
-function cards(ids){return '<div class="grid">'+ids.map(i=>'<div class="tile item"><button title="'+h(data[i][2])+'" aria-label="'+h(data[i][2])+'" onclick="detail('+i+')">'+thumb(i)+'</button>'+like(i)+'</div>').join('')+'</div>'}
+function cards(ids){return '<div class="grid materialsGrid">'+ids.map(i=>'<div class="tile item"><button title="'+h(data[i][2])+'" aria-label="'+h(data[i][2])+'" onclick="detail('+i+')">'+thumb(i)+'</button><div class="cardFoot"><button class="cardTitle" onclick="detail('+i+')">'+h(data[i][2])+'</button>'+like(i)+'</div></div>').join('')+'</div>'}
 function realBlocks(a){return [['Промт',a.prompt],['NovelAI Tags',a.novelai_tags]].filter(x=>x[1]).map(([t,v])=>'<div class="block"><div class="row"><b>'+t+'</b><button class="copy" onclick="copyText(this)">Копировать</button></div><div style="white-space:pre-wrap">'+h(v)+'</div></div>').join('')}
 function zoomFile(el){$('zoom').innerHTML=photo(el.dataset.path)+'<button class="close" aria-label="Закрыть" onclick="this.parentNode.close()">×</button>';$('zoom').showModal()}
 function liveDetail(i,j=-1){
@@ -379,9 +407,39 @@ await finish('Категория сохранена.')
 })}}
 function addPart(x={}){
 let el=document.createElement('fieldset');el.className='part';el.innerHTML='<legend>Деталь образа</legend><label>Тип<select name="part_type">'+demoCats.slice(0,5).map(c=>'<option '+(x.part_type===c?'selected':'')+'>'+c+'</option>').join('')+'</select></label>'+photoField('piece','Фото детали',[x.image_url])+textFields(x)+'<button class="danger" type="button" onclick="this.closest(\'.part\').remove();dirty=true">Убрать деталь</button>';$('components').append(el)}
+const suggestions={
+style:'Современный|Повседневный|Вечерний|Деловой|Спортивный|Уличный|Романтический|Винтаж|Минимализм|Бохо|Готика|Гранж|Y2K|Кокетт|Академический|Исторический|Традиционный|Фэнтези|Тёмное фэнтези|Эльфийский|Сказочный|Киберпанк',
+season:'Весна|Лето|Осень|Зима|Демисезон|Все сезоны',
+era:'Современность|Античность|Средневековье|Эпоха Возрождения|Барокко|Рококо|Ампир|Викторианская эпоха|Древняя Русь|Средневековая Русь|Российская империя|Период Хэйан|Период Эдо|Период Мэйдзи|Династия Хань|Династия Тан|Династия Мин|Династия Цин|Период Трёх государств|Династия Корё|Династия Чосон|1900-е|1910-е|1920-е|1930-е|1940-е|1950-е|1960-е|1970-е|1980-е|1990-е|2000-е|2010-е|2020-е|Будущее',
+country:'Япония|Китай|Корея|Россия|Франция|Великобритания|Италия|Германия|Испания|США|Индия|Египет|Греция|Турция|Вьетнам|Таиланд|Украина|Беларусь|Польша|Казахстан'
+}
+function attrPicker(k,title,current){
+const v=String(current??'').trim()
+const values=[...new Set([...suggestions[k].split('|'),...real.map(a=>String(a[k]??'').trim()),v].filter(Boolean))]
+const buttons=['',...values].map(t=>'<button type="button" aria-pressed="'+(v===t)+'" data-pick="'+h(t)+'" onclick="selectAttribute(this)">'+h(t||'Не указано')+'</button>').join('')
+return '<div class="attrBox"><button type="button" class="attrHead" aria-expanded="false" aria-controls="options-'+k+'" onclick="expandAttribute(this)"><b>'+title+'</b><span>'+h(v||'Выбрать')+'</span></button><div class="attrList" id="options-'+k+'" hidden>'+buttons+'<button type="button" onclick="selectAttribute(this,true)">＋ Свой вариант</button></div><input hidden type="text" name="'+k+'" value="'+h(v)+'" aria-label="'+title+' — свой вариант" placeholder="Свой вариант"></div>'
+}
+function expandAttribute(head){
+const list=head.nextElementSibling,open=list.hidden
+for(const other of $('editor').querySelectorAll('.attrHead')){
+other.setAttribute('aria-expanded',String(open&&other===head))
+other.nextElementSibling.hidden=!open||other!==head
+}
+if(open)list.scrollTop=0
+}
+function selectAttribute(button,custom=false){
+const list=button.parentElement,head=list.previousElementSibling,input=list.nextElementSibling
+input.hidden=!custom
+input.value=custom?'':button.dataset.pick
+head.querySelector('span').textContent=custom?'Свой вариант':input.value||'Выбрать'
+for(const item of list.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===button))
+head.setAttribute('aria-expanded','false');list.hidden=true;dirty=true
+if(custom)input.focus();else head.focus({preventScroll:true})
+}
+
 function edit(id,look=false){
 let x=real.find(a=>a.id===id)||{};editing=x;look=x.is_outfit??look
-showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+photoField('gallery','Фотографии · первая будет обложкой',(x.material_images||[]).map(y=>y.image_url),true)+picker('category_id',x.category_id,null,look)+textFields(x)+'<div class="pair">'+field('style','Стиль',x.style)+field('season','Сезон',x.season)+field('era','Эпоха',x.era)+field('country','Страна',x.country)+'</div>'+field('colors','Цвета через запятую',x.colors?.join(', '))+field('tags','Теги каталога через запятую',x.tags?.filter(t=>!sets.includes(t)).join(', '))+'<fieldset><legend>Коллекции</legend>'+sets.map(t=>'<label><input type="checkbox" name="collection" value="'+t+'" '+(x.tags?.includes(t)?'checked':'')+'> '+t+'</label>').join('')+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true">Добавить деталь</button>':'')+actions(id,false)+'</form>')
+showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+photoField('gallery','Фотографии · первая будет обложкой',(x.material_images||[]).map(y=>y.image_url),true)+picker('category_id',x.category_id,null,look)+textFields(x)+'<details class="attributes"><summary>Дополнительно <small>· необязательно</small></summary><p class="small">Выбери нужные параметры. Остальные можно пропустить.</p><div class="attrGroup">'+attrPicker('style','Стиль',x.style)+attrPicker('season','Сезон',x.season)+attrPicker('era','Эпоха',x.era)+attrPicker('country','Страна',x.country)+'</div></details>'+field('colors','Цвета через запятую',x.colors?.join(', '))+field('tags','Теги каталога через запятую',x.tags?.filter(t=>!sets.includes(t)).join(', '))+'<fieldset><legend>Коллекции</legend>'+sets.map(t=>'<label><input type="checkbox" name="collection" value="'+t+'" '+(x.tags?.includes(t)?'checked':'')+'> '+t+'</label>').join('')+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true">Добавить деталь</button>':'')+actions(id,false)+'</form>')
 if(look)for(let p of x.outfit_parts||[])addPart(p)
 $('editor').onsubmit=e=>{e.preventDefault();if(!validPicker())return;task(()=>saveEntry(x,look,e.submitter?.value==='publish'))}
 }
