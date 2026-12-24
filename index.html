@@ -429,8 +429,21 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 .creditAdmin h3{margin:18px 0 12px}
 #creditForm .danger{padding:16px 0}
 @media(max-width:680px){.creditCard{padding:15px 13px;gap:12px}.creditIcon{width:46px;height:46px}.creditCopy b{font-size:22px}.creditCopy span{font-size:14px}.creditAdmin .pill{font-size:14px}.creditGrid{gap:10px}}
+#top{z-index:10}
+#primary .menuFav{display:none}
+#fav.current svg{fill:currentColor;color:var(--ice)}
+.shelfEmpty{max-width:510px;margin:32px auto;text-align:center;padding:32px 18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(130deg,var(--glass),var(--panel))}
+.shelfEmpty span{font-size:30px;color:var(--ice)}
+.shelfEmpty p{font:23px/1.26 var(--type);margin:10px auto 23px;text-wrap:balance}
+@media(max-width:680px){
+ #primary .menuFav{display:block}
+ #primary{background:#1d1b21;max-height:calc(100vh - 74px);max-height:calc(100dvh - 74px);overflow-y:auto;overscroll-behavior:contain}
+ .night #top:not(.compact):has(#menuToggle[aria-expanded=true]){overflow:visible}
+ .night header #fav{min-width:44px;min-height:44px;justify-content:center;flex:none}
+ #fav svg{width:24px;height:24px}
+}
 </style>
-<div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button></nav><button class="glass" onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
+<div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
 <label class="search"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><path d="M16 16L22 22"/></svg><input id="q" type="search" aria-label="Поиск по библиотеке" placeholder="Поиск по архиву…"></label></div></div>
 <div id="notice" hidden></div><main id="root"></main><footer><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button onclick="go('Каталог')">Каталог</button><button class="adminLink" onclick="openPanel()">Управление</button></footer><dialog id="panel"><div class="bar"><div class="row"><h2 id="panelTitle"></h2><button class="close" aria-label="Закрыть" onclick="if(leave())panel.close()">×</button></div><div role="status" id="msg"></div></div><div id="box"></div></dialog>
@@ -444,7 +457,7 @@ const $=id=>document.getElementById(id),root=$('root'),q=$('q'),modal=$('modal')
 const heart='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21S2 14.5 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 6.5-10 13-10 13Z"/></svg>'
 $('fav').innerHTML=heart+'Избранное'
 const art=i=>'<span class="art" style="--x:'+(.9+i%4*32.73)+'%;--y:'+(1.15+Math.floor(i/4)*48.85)+'%"></span>'
-function go(m='',keep=false){if(!keep)activeGroup='';branch=!keep&&cats.includes(m)?m:'';fold=false;facet='';mode=branch?'Каталог':m;filters={};q.value='';render();window.scrollTo(0,0)}
+function go(m='',keep=false){if(!keep)activeGroup='';branch=!keep&&m!=='Образы'&&cats.includes(m)?m:'';fold=false;facet='';mode=branch?'Каталог':m;filters={};q.value='';render();window.scrollTo(0,0)}
 function head(t,m){return '<div class="row"><h2>'+t+'</h2>'+(m?'<button class="more" onclick="go(this.dataset.m)" data-m="'+m+'">Смотреть все</button>':'')+'</div>'}
 let credits=[]
 const creditKinds=['Благодарности','Полезные ссылки']
@@ -630,6 +643,15 @@ const scoped=list.filter(i=>inside(i,branch)),ids=scoped.filter(i=>Object.entrie
 const groups={5:'Стиль',6:'Цвет',7:'Сезон'}
 let controls=Object.entries(groups).map(([k,v])=>'<button class="chip '+(filters[k]||facet===k?'chosen':'')+'" onclick="facet=facet==='+k+'+\'\'?\'\':String('+k+');render()">'+h(filters[k]||v)+' ⌄</button>').join('')
 let choices=facet?'<div class="options">'+[...new Set(base.map(i=>data[i][facet]).filter(Boolean))].map(v=>'<button class="chip '+(filters[facet]===v?'chosen':'')+'" onclick="if(filters[facet]===this.textContent)delete filters[facet];else filters[facet]=this.textContent;facet=\'\';render()">'+h(v)+'</button>').join('')+'</div>':''
+if(mode==='Образы'||mode==='Избранное'){
+  const fav=mode==='Избранное'
+  let content
+  if(!libraryReady)content='<p role="status">Загружаем архив…</p>'
+  else if(!base.length)content='<div class="shelfEmpty"><span aria-hidden="true">'+(fav?heart:'✧')+'</span><p>'+(fav?'Нажми на сердечко у понравившейся вещи или образа, чтобы сохранить их здесь.':'Скоро здесь появятся готовые образы персонажей.')+'</p><button class="pill" onclick="go(&quot;Каталог&quot;)">Открыть каталог</button></div>'
+  else content='<div class="filters">'+controls+'<button class="reset" onclick="go(mode)">Сбросить</button></div>'+choices+(ids.length?cards(ids):'<p class="empty">Ничего не найдено. Проверь запрос или сбрось фильтры.</p>')
+  root.innerHTML=head(mode)+'<section class="shelf">'+content+'</section>'
+  return
+}
 let treeBox='<aside><button class="treeTitle" aria-expanded="'+!fold+'" onclick="fold=!fold;render()">Категории <i></i></button>'+(!fold?'<button class="node '+(!branch?'chosen':'')+'" onclick="pick(\'\')">Все категории<small>'+list.length+'</small></button>'+nodes(tree,'',list):'')+'</aside>'
 root.innerHTML=(activeGroup?groupIntro(groupsList.findIndex(g=>g.id===activeGroup),false):head(mode||'Результаты поиска'))+'<div class="layout">'+treeBox+'<div class="results">'+(branch?'<div class="crumb">'+h(branch.split('/').join('  ›  '))+'</div>':'')+'<div class="filters">'+controls+'<button class="reset" onclick="go(mode,!!activeGroup)">Сбросить</button></div>'+choices+(ids.length?cards(ids):'<p class="empty">'+(mode==='Избранное'&&!saved.length?'Добавь материал в избранное, нажав на сердечко.':!scoped.length&&!term?'В этой ветке пока нет материалов.':'Ничего не найдено. Проверь запрос или сбрось фильтры.')+'</p>')+'</div></div>'
 }
@@ -638,10 +660,11 @@ function render(){
 let term=q.value.trim().toLowerCase().replace(/ё/g,'е'),home=!mode&&!term
 $('top').classList.toggle('compact',!!mode)
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.textContent===(mode||'Главная')))
+$('fav').classList.toggle('current',mode==='Избранное')
 if(home){homePage();paintBanners();return}
 const selected=groupsList.findIndex(g=>g.id===activeGroup)
 if(mode==='Коллекции'&&selected<0&&!term){root.innerHTML=head(mode)+(sets.length?collections():'<p>Скоро здесь появятся коллекции ✧</p>');return}
-let base=data.map((_,i)=>i).filter(i=>mode==='Избранное'?saved.includes(keyOf(i)):selected<0||data[i][8].includes(selected))
+let base=data.map((_,i)=>i).filter(i=>mode==='Избранное'?saved.includes(keyOf(i)):mode==='Образы'?(rows[i]?.is_outfit||inside(i,'Образы')):selected<0||data[i][8].includes(selected))
 if(selected>=0&&!base.length&&!term){root.innerHTML=groupIntro(selected,true);return}
 draw(base,term)
 }
@@ -711,7 +734,7 @@ if(!modal.open)modal.showModal();modal.scrollTop=0
 }
 function homePage(){
 let ids=data.map((_,i)=>i),popular=live?ids.filter(i=>rows[i].is_popular):[],recent=ids.slice(0,6)
-root.innerHTML='<section>'+head('Категории','Каталог')+'<div class="grid">'+cats.map((c,i)=>'<button class="tile cat" onclick="go(cats['+i+'])">'+cover(i)+'<span>'+h(c)+'</span></button>').join('')+'</div></section>'+(libraryReady&&groupsList.some(g=>g.home)?'<section>'+head('Коллекции','Коллекции')+collections(true)+'</section>':'')+(popular.length?'<section>'+head('Популярное')+cards(popular.slice(0,6))+'</section>':'')+(recent.length?'<section>'+head('Недавно добавлено','Каталог')+cards(recent)+'</section>':'')+'<section class="banner'+(!libraryReady?' pendingArt':'')+'"><h2>Готовые образы персонажей</h2><button class="pill" onclick="go(\'Образы\')">Открыть коллекцию</button></section>'+publicCredits()
+root.innerHTML='<section>'+head('Категории','Каталог')+'<div class="grid">'+cats.map((c,i)=>'<button class="tile cat" onclick="go(cats['+i+'])">'+cover(i)+'<span>'+h(c)+'</span></button>').join('')+'</div></section>'+(libraryReady&&groupsList.some(g=>g.home)?'<section>'+head('Коллекции','Коллекции')+collections(true)+'</section>':'')+(popular.length?'<section>'+head('Популярное')+cards(popular.slice(0,6))+'</section>':'')+(recent.length?'<section>'+head('Недавно добавлено','Каталог')+cards(recent)+'</section>':'')+'<section class="banner'+(!libraryReady?' pendingArt':'')+'"><h2>Готовые образы персонажей</h2><button class="pill" onclick="go(\'Образы\')">Смотреть образы</button></section>'+publicCredits()
 }
 
 const panel=$('panel'),box=$('box')
@@ -941,7 +964,7 @@ function designEdit(i){
 chosen=slots[i];let path=chosen.category?chosen.category.image_url:chosen.group?groupPath(chosen.group):configImage(chosen.n)
 candidate=null;let [x,y,z]=framing(path),wide=i<2
 let preview=(shape)=>'<div class="sample '+shape+'">'+(path?framed(path):wide?'<span class="defaultArt d'+i+'"></span>':chosen.group?setCover(chosen.index):cover(i-2-sets.length))+'<strong>'+h(i===0?'Muse Archive':chosen.label)+'</strong></div>'
-showPanel(chosen.label,'<form id="designForm">'+(i===1?'<p class="guide">Фон нижнего баннера на главной, перед подвалом сайта. Кнопка «Открыть коллекцию» ведёт в «Образы». Одно фото для всех экранов.</p>':'')+'<div class="sampleSet">'+(wide?'<small>Компьютер</small>':'')+preview(i===0?'wide':i===1?'short':chosen.group?'collection':'square')+(wide?'<small>Телефон</small>'+preview(i===0?'phone':'phone lower'):'')+'</div><label>Выбрать изображение<input type="file" id="designFile" accept="image/jpeg,image/png,image/webp,image/gif"></label><span class="small">'+(wide?'Лучше широкое фото с главным объектом справа.':chosen.group?'Подойдёт горизонтальное фото 4:3.':'Лучше вертикальное фото 4:5.')+' JPG, PNG, GIF или WebP до 20 МБ.</span>'+cropControls(x,y,z,!!path)+'<div class="tools sticky"><button class="pill" id="applyDesign" disabled>Сохранить</button><button type="button" class="chip" onclick="if(leave())returnDesign()">Назад</button></div>'+(path?'<button type="button" class="danger" onclick="if(confirm(\'Вернуть исходное оформление?\'))task(()=>storeDesign(true))">Вернуть исходное изображение</button>':'')+'</form>')
+showPanel(chosen.label,'<form id="designForm">'+(i===1?'<p class="guide">Фон нижнего баннера на главной, перед подвалом сайта. Кнопка «Смотреть образы» ведёт в «Образы». Одно фото для всех экранов.</p>':'')+'<div class="sampleSet">'+(wide?'<small>Компьютер</small>':'')+preview(i===0?'wide':i===1?'short':chosen.group?'collection':'square')+(wide?'<small>Телефон</small>'+preview(i===0?'phone':'phone lower'):'')+'</div><label>Выбрать изображение<input type="file" id="designFile" accept="image/jpeg,image/png,image/webp,image/gif"></label><span class="small">'+(wide?'Лучше широкое фото с главным объектом справа.':chosen.group?'Подойдёт горизонтальное фото 4:3.':'Лучше вертикальное фото 4:5.')+' JPG, PNG, GIF или WebP до 20 МБ.</span>'+cropControls(x,y,z,!!path)+'<div class="tools sticky"><button class="pill" id="applyDesign" disabled>Сохранить</button><button type="button" class="chip" onclick="if(leave())returnDesign()">Назад</button></div>'+(path?'<button type="button" class="danger" onclick="if(confirm(\'Вернуть исходное оформление?\'))task(()=>storeDesign(true))">Вернуть исходное изображение</button>':'')+'</form>')
 $('designFile').onchange=async e=>{
 let file=e.target.files[0];if(!file)return
 candidate=null;$('applyDesign').disabled=true;dirty=true
