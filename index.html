@@ -183,6 +183,20 @@ header #fav{margin-left:auto}header nav{margin-right:0}
 .attrList button:last-child{order:-1;color:var(--ice)}
 .attrList button:first-child{order:-2}
 #box .attrBox input:not([type=checkbox]){width:calc(100% - 20px);margin:0 10px 12px}
+
+#designForm .sample.square{aspect-ratio:171/208;width:min(64%,220px)}
+#designForm .sample.square strong{display:none}
+#designForm .sample img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+#designForm .sample strong{pointer-events:none}
+#crop .adjust>div{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+#crop .adjust label{display:flex;justify-content:space-between;margin:9px 0 0}
+#crop output{font-variant-numeric:tabular-nums;color:var(--ice)}
+#box #crop input[type=range]{display:block;touch-action:pan-y;width:100%;min-width:0;height:48px;cursor:pointer;background:transparent;padding:0;margin:0;border:0;accent-color:#a9d8fa}
+#crop .adjust button{height:44px;font-size:23px;border:1px solid #496883;border-radius:14px;background:#132638}
+#crop .adjust button:active{background:#356282}
+#centerPhoto{margin:12px 0}
+#crop p{margin:0 0 15px}
+.night #designForm .small,.night #panel #msg{color:#bedbf3}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><nav><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button></nav><button class="glass" onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse Archive</h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -480,8 +494,36 @@ const DESIGN='b0639b36-2a7c-4cd7-9521-a26af307ea05'
 const fixedImage=n=>'ab92d4e5-9dfe-458a-9385-718dd9c62c0'+n
 let decor=[],slots=[],chosen,localImage='',candidate=null
 function configImage(n){return decor.find(x=>x.id===fixedImage(n))?.image_url}
-function framing(path){let match=/^design\/(\d{1,3})-(\d{1,3})-/.exec(path||'');return match?[+match[1],+match[2]]:[50,50]}
-function framed(path,label=''){let [x,y]=framing(path);return photo(path,label).replace('<img ','<img style="object-position:'+x+'% '+y+'%" ')}
+function framing(path){
+const m=/^design\/(\d{1,3})-(\d{1,3})-(?:z(\d{3})-)?/.exec(path||'')
+return m?[Math.min(100,+m[1]),Math.min(100,+m[2]),Math.min(300,Math.max(100,+m[3]||100))]:[50,50,100]
+}
+function frameStyle(x,y,z){
+const p=x+'% '+y+'%', f=1-100/z
+return 'object-position:'+p+';transform-origin:'+p+';transform:scale('+(z/100)+');clip-path:inset('+[y,100-x,100-y,x].map(a=>(a*f).toFixed(5)+'%').join(' ')+')'
+}
+function framed(path,label=''){return photo(path,label).replace('<img ','<img style="'+frameStyle(...framing(path))+'" ')}
+function cropControls(x,y,z,existing){
+const slider=(key,title,val,min,max)=>'<div class="adjust"><label for="'+key+'">'+title+' <output id="'+key+'Value">'+val+'%</output></label><div><button type="button" aria-label="'+title+' минус" onclick="bump(this,-1)">−</button><input id="'+key+'" type="range" min="'+min+'" max="'+max+'" step="1" value="'+val+'"><button type="button" aria-label="'+title+' плюс" onclick="bump(this,1)">+</button></div></div>'
+return '<div id="crop"'+(existing?'':' hidden')+'>'+slider('magnify','Масштаб',z,100,300)+slider('posX','По горизонтали',x,0,100)+slider('posY','По вертикали',y,0,100)+'<button type="button" class="chip" id="centerPhoto">По центру · 100%</button><p class="small">Если сдвигать некуда, фото немного увеличится. Чтобы увидеть больше, уменьши масштаб.</p></div>'
+}
+function bump(button,dir){
+const input=button.parentElement.querySelector('input')
+input.value=Number(input.value)+dir*(input.id==='magnify'?10:5)
+input.dispatchEvent(new Event('input',{bubbles:true}))
+}
+function positionPreview(axis){
+const images=document.querySelectorAll('#designForm .sample img')
+const im=images[0], zoom=$('magnify')
+if((axis==='posX'||axis==='posY')&&Number(zoom.value)===100){
+const mismatch=im?im.naturalWidth*im.clientHeight-im.naturalHeight*im.clientWidth:0
+if(axis==='posX'?mismatch<=0:mismatch>=0)zoom.value=120
+}
+for(const id of ['posX','posY','magnify'])$(id+'Value').textContent=$(id).value+'%'
+const css=frameStyle(+$('posX').value,+$('posY').value,+zoom.value)
+images.forEach(img=>img.style.cssText=css)
+dirty=true;$('applyDesign').disabled=false
+}
 function setCover(i){return configImage(2+i)?framed(configImage(2+i),sets[i]):art(6+i)}
 function smallCover(key){let c=categories.find(x=>x.image_url&&pathFor(x.id)===key);return c?framed(c.image_url,c.name):''}
 function paintBanners(){
@@ -507,9 +549,9 @@ showPanel('Оформление','<div class="tools"><button class="chip" onclic
 note(message)}
 function designEdit(i){
 chosen=slots[i];let path=chosen.category?chosen.category.image_url:configImage(chosen.n)
-let [x,y]=framing(path),wide=i<2
+candidate=null;let [x,y,z]=framing(path),wide=i<2
 let preview=(shape)=>'<div class="sample '+shape+'">'+(path?framed(path):wide?'<span class="defaultArt d'+i+'"></span>':i<6?art(4+i):cover(i-6))+'<strong>'+h(i===0?'Muse Archive':chosen.label)+'</strong></div>'
-showPanel(chosen.label,'<form id="designForm">'+(i===1?'<p class="guide">Фон нижнего баннера на главной, перед подвалом сайта. Кнопка «Открыть коллекцию» ведёт в «Образы». Одно фото для всех экранов.</p>':'')+'<div class="sampleSet">'+(wide?'<small>Компьютер</small>':'')+preview(i===0?'wide':i===1?'short':i<6?'collection':'square')+(wide?'<small>Телефон</small>'+preview(i===0?'phone':'phone lower'):'')+'</div><label>Выбрать изображение<input type="file" id="designFile" accept="image/jpeg,image/png,image/webp,image/gif"></label><span class="small">'+(wide?'Лучше широкое фото с главным объектом справа.':i<6?'Подойдёт горизонтальное фото 4:3.':'Подойдёт квадратное фото.')+' JPG, PNG, GIF или WebP до 20 МБ.</span><div id="crop" hidden><label>По горизонтали<input type="range" min="0" max="100" value="'+x+'" id="posX"></label><label>По вертикали<input type="range" min="0" max="100" value="'+y+'" id="posY"></label></div><div class="tools sticky"><button class="pill" id="applyDesign" disabled>Сохранить</button><button type="button" class="chip" onclick="if(leave())styleMenu()">Назад</button></div>'+(path?'<button type="button" class="danger" onclick="if(confirm(\'Вернуть исходное оформление?\'))task(()=>storeDesign(true))">Вернуть исходное изображение</button>':'')+'</form>')
+showPanel(chosen.label,'<form id="designForm">'+(i===1?'<p class="guide">Фон нижнего баннера на главной, перед подвалом сайта. Кнопка «Открыть коллекцию» ведёт в «Образы». Одно фото для всех экранов.</p>':'')+'<div class="sampleSet">'+(wide?'<small>Компьютер</small>':'')+preview(i===0?'wide':i===1?'short':i<6?'collection':'square')+(wide?'<small>Телефон</small>'+preview(i===0?'phone':'phone lower'):'')+'</div><label>Выбрать изображение<input type="file" id="designFile" accept="image/jpeg,image/png,image/webp,image/gif"></label><span class="small">'+(wide?'Лучше широкое фото с главным объектом справа.':i<6?'Подойдёт горизонтальное фото 4:3.':'Лучше вертикальное фото 4:5.')+' JPG, PNG, GIF или WebP до 20 МБ.</span>'+cropControls(x,y,z,!!path)+'<div class="tools sticky"><button class="pill" id="applyDesign" disabled>Сохранить</button><button type="button" class="chip" onclick="if(leave())styleMenu()">Назад</button></div>'+(path?'<button type="button" class="danger" onclick="if(confirm(\'Вернуть исходное оформление?\'))task(()=>storeDesign(true))">Вернуть исходное изображение</button>':'')+'</form>')
 $('designFile').onchange=async e=>{
 let file=e.target.files[0];if(!file)return
 candidate=null;$('applyDesign').disabled=true;dirty=true
@@ -519,18 +561,26 @@ try{await im.decode()}catch{URL.revokeObjectURL(url);note('Не удалось �
 if(!e.target.isConnected||e.target.files[0]!==file){URL.revokeObjectURL(url);return}
 if(localImage)URL.revokeObjectURL(localImage)
 localImage=url;candidate=file
+$('posX').value=$('posY').value=50;$('magnify').value=110
 for(let sample of document.querySelectorAll('.sample'))sample.firstElementChild.replaceWith(im.cloneNode())
 $('crop').hidden=false;$('applyDesign').disabled=false;positionPreview();note('Предпросмотр. Изменения увидят все после сохранения.')}
-$('posX').oninput=$('posY').oninput=positionPreview
-$('designForm').onsubmit=e=>{e.preventDefault();if(candidate)task(()=>storeDesign(false))}
+for(const key of ['posX','posY','magnify']){
+$(key).oninput=()=>positionPreview(key)
+$(key).onchange=()=>positionPreview()
 }
-function positionPreview(){document.querySelectorAll('.sample img').forEach(im=>im.style.objectPosition=$('posX').value+'% '+$('posY').value+'%')}
+$('centerPhoto').onclick=()=>{$('posX').value=$('posY').value=50;$('magnify').value=100;positionPreview()}
+$('designForm').onsubmit=e=>{e.preventDefault();if((candidate||path)&&!$('applyDesign').disabled)task(()=>storeDesign(false))}
+}
 async function storeDesign(reset){
 if(!admin||!libraryReady)throw Error('Проверь подключение и вход.')
 let path=null,s=chosen
 if(!reset){
 let file=candidate
-path='design/'+$('posX').value+'-'+$('posY').value+'-'+crypto.randomUUID()+'.'+formats[file.type]
+const old=s.category?s.category.image_url:configImage(s.n)
+const prefix='design/'+$('posX').value+'-'+$('posY').value+'-z'+($('magnify').value||100)+'-'
+if(!file&&old){note('Подготовка фото…');file=await checked(bucket().download(old))}
+if(!file||!formats[file.type])throw Error('Выбери исходное фото ещё раз.')
+path=prefix+crypto.randomUUID()+'.'+formats[file.type]
 note('Загрузка изображения…')
 await checked(bucket().upload(path,file,{contentType:file.type}))}
 if(s.category){
