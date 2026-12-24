@@ -581,6 +581,18 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 .deskRow i{font:22px Georgia;color:#b29bad}
 #panel #msg{color:#e2cddd}
 @media(max-width:365px){#stateTabs button,#desk select{font-size:12px;padding:6px}}
+
+#root .authorNote{display:flex;align-items:center;gap:clamp(20px,4vw,48px);padding:clamp(20px,4vw,46px);border:1px solid #d5adc23d;border-radius:22px;background:linear-gradient(120deg,#38273366,#15101a80);overflow-wrap:anywhere}
+#root .authorNote img.art{flex:none;width:24%;max-width:230px;height:auto;max-height:270px;aspect-ratio:auto;object-fit:contain;border-radius:15px;background:none}
+.authorNote>div{min-width:0;max-width:74ch}
+#root .authorNote h2{margin:0 0 14px;font:400 clamp(27px,3vw,39px)/1.13 var(--type)}
+.authorNote p{white-space:pre-wrap;font:16px/1.65 system-ui,sans-serif;color:#e3d9e1;margin:0}
+.authorNote em{display:block;color:#e4c6d6;font:italic 23px/1.3 var(--type);margin-top:16px}
+.authorLinks{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:16px}
+.authorLinks a{font:15px/1.6 system-ui;color:#edcfdf;text-underline-offset:4px;padding:5px 0}
+#authorForm .authorShow{display:flex;align-items:center;gap:10px}
+#authorForm .danger{padding:14px 0}
+@media(max-width:680px){#root .authorNote{flex-direction:column;align-items:stretch}#root .authorNote img.art{width:auto;max-width:100%;max-height:190px;align-self:center}.authorNote p{font-size:15px}}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -626,14 +638,63 @@ function creditCard(item,index=-1){
 }
 function publicCredits(){
   if(!libraryReady)return ''
-  return creditKinds.map((name,k)=>{
+  return credits.filter(c=>c.kind===2&&!c.hidden).map(authorCard).join('')+creditKinds.map((name,k)=>{
     const cards=credits.filter(c=>c.kind===k)
     return cards.length?'<section class="creditSection">'+head(name)+'<div class="creditGrid">'+cards.map(c=>creditCard(c)).join('')+'</div></section>':''
   }).join('')
 }
+async function authorImage(f,old){
+      let image=f.has('keep_avatar')?old?.image:null
+      if(f.get('avatar')?.name){
+        const [path]=await upload(f,'avatar')
+        if(!settingsRow){
+          await checked(db.from('materials').insert({id:DESIGN,title:'Оформление Muse Archive',published:true,is_outfit:false}).select('id').single())
+          await loadAll()
+        }
+        image=crypto.randomUUID()
+        await checked(db.from('material_images').insert({id:image,material_id:DESIGN,image_url:path,sort_order:Math.max(5,...decor.map(d=>d.sort_order||0))+1}).select('id').single())
+      }
+  return image
+}
+function authorCard(c){
+ const path=c.image&&decor.find(d=>d.id===c.image)?.image_url
+ const links=(c.links||[]).filter(l=>creditUrl(l.url)).map(l=>'<a href="'+h(creditUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+h(l.label||new URL(l.url).hostname)+' ↗</a>').join('')
+ return '<section class="authorNote">'+(path?photo(path,''):'')+'<div><h2>'+h(c.name)+'</h2><p>'+h(c.text)+'</p>'+(c.signature?'<em>'+h(c.signature)+'</em>':'')+(links?'<div class="authorLinks">'+links+'</div>':'')+'</div></section>'
+}
+function authorDashboard(message=''){
+ pageKind='notes';editing=null
+ const list=credits.filter(c=>c.kind===2)
+ showPanel('Управление архивом','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(&quot;cats&quot;)">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip chosen">Заметки</button><button class="reset" onclick="logout()">Выйти</button></div><section class="creditAdmin"><h3>Заметки от автора</h3><button class="pill" onclick="editAuthor()">Добавить заметку</button><div class="creditGrid">'+list.map((c,i)=>'<button class="creditCard" onclick="editAuthor('+i+')"><span class="creditCopy"><b>'+h(c.name)+'</b><small>'+(c.hidden?'Скрыта':'На сайте')+'</small><span>'+h(c.text.slice(0,90))+'</span></span><span>›</span></button>').join('')+'</div></section>')
+ note(message||'Заметки появятся на главной перед благодарностями.')
+}
+function editAuthor(i=-1){
+ const list=credits.filter(c=>c.kind===2),old=list[i],others=credits.filter(c=>c.kind!==2),rest=list.filter(c=>c!==old)
+ const path=old?.image&&decor.find(d=>d.id===old.image)?.image_url
+ showPanel(old?'Изменить заметку':'Добавить заметку','<form id="authorForm">'+field('name','Заголовок',old?.name??'Заметка от автора ♡','required')+'<label>Текст заметки<textarea required name="text" rows="6" placeholder="Напиши здесь своё обращение…">'+h(old?.text)+'</textarea></label>'+photoField('avatar','GIF или картинка · по желанию',[path])+'<p class="guide">До 20 МБ. На телефоне картинка будет над текстом.</p>'+field('signature','Подпись · по желанию',old?.signature)+'<label>Ссылки · по одной на строку<textarea name="links" rows="2" placeholder="Мой канал | https://t.me/example">'+h((old?.links||[]).map(l=>(l.label?l.label+' | ':'')+l.url).join('\n'))+'</textarea></label><label>Место среди заметок<input type="number" name="pos" min="1" max="'+(rest.length+1)+'" value="'+(old?i+1:rest.length+1)+'" required></label><label class="authorShow"><input type="checkbox" name="visible" '+(old?.hidden?'':'checked')+'> Показывать на главной</label>'+(old?'<button type="button" class="danger" id="deleteAuthor">Удалить заметку</button>':'')+'<div class="tools sticky"><button class="pill">Сохранить</button><button type="button" class="chip" onclick="if(leave())authorDashboard()">Назад</button></div></form>')
+ const save=message=>saveGroups(groupsList,retired,message,others.concat(rest),authorDashboard)
+ if(old)$('deleteAuthor').onclick=()=>{if(confirm('Удалить заметку «'+old.name+'»?'))task(()=>save('Заметка удалена'))}
+ $('authorForm').onsubmit=e=>{
+   e.preventDefault()
+   const f=new FormData(e.target),value=k=>f.get(k).trim(),links=[]
+   if(!value('name')||!value('text'))return note('Заполни заголовок и текст.')
+   for(const line of value('links').split('\n')){
+     if(!line.trim())continue
+     const n=line.indexOf('|'),label=n<0?'':line.slice(0,n).trim(),url=creditUrl(line.slice(n+1))
+     if(!url)return note('Проверь ссылки. Пример — Мой канал | https://t.me/example')
+     links.push({label,url})
+   }
+   task(async()=>{
+     if(!admin||!libraryReady)throw Error('Проверь вход и подключение к архиву.')
+     const image=await authorImage(f,old)
+     const items=rest.slice()
+     items.splice(+value('pos')-1,0,{kind:2,name:value('name'),text:value('text'),signature:value('signature'),links,image,hidden:!f.has('visible')})
+     await saveGroups(groupsList,retired,f.has('visible')?'Заметка опубликована':'Заметка скрыта с главной',others.concat(items),authorDashboard)
+   })
+ }
+}
 function creditDashboard(message=''){
   pageKind='credits';editing=null
-  const tools='<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(&quot;cats&quot;)">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip chosen">Благодарности и ссылки</button><button class="reset" onclick="logout()">Выйти</button></div>'
+  const tools='<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(&quot;cats&quot;)">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip chosen">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="reset" onclick="logout()">Выйти</button></div>'
   showPanel('Управление архивом',tools+creditKinds.map((name,k)=>'<section class="creditAdmin"><h3>'+name+'</h3><button class="pill" onclick="editCredit('+k+')">'+(k?'Добавить ссылку':'Добавить благодарность')+'</button><div class="creditGrid">'+credits.filter(c=>c.kind===k).map((c,i)=>creditCard(c,i)).join('')+'</div></section>').join(''))
   note(message||'Карточки появятся внизу главной. Нажми на карточку, чтобы изменить её.')
 }
@@ -653,16 +714,7 @@ function editCredit(kind,index=-1){
     if(!url&&(kind||f.get('url').trim()))return note('Вставь полную ссылку, начинающуюся с https:// или http://')
     task(async()=>{
       if(!admin||!libraryReady)throw Error('Проверь вход и подключение к архиву.')
-      let image=f.has('keep_avatar')?old?.image:null
-      if(f.get('avatar')?.name){
-        const [path]=await upload(f,'avatar')
-        if(!settingsRow){
-          await checked(db.from('materials').insert({id:DESIGN,title:'Оформление Muse Archive',published:true,is_outfit:false}).select('id').single())
-          await loadAll()
-        }
-        image=crypto.randomUUID()
-        await checked(db.from('material_images').insert({id:image,material_id:DESIGN,image_url:path,sort_order:Math.max(5,...decor.map(d=>d.sort_order||0))+1}).select('id').single())
-      }
+      const image=await authorImage(f,old)
       const next=remaining.slice()
       next.splice(+f.get('pos')-1,0,{name,text,url,kind,image})
       await saveGroups(groupsList,retired,'Карточка сохранена',others.concat(next))
@@ -711,7 +763,7 @@ function groupDashboard(message=''){
   if(localImage){URL.revokeObjectURL(localImage);localImage=''}
   pageKind='groups';editing=null
   const list=groupsList.map((g,i)=>'<div class="groupRow"><button class="groupLink" onclick="editGroup('+i+')">'+setCover(i)+'<span><b>'+h(g.title)+'</b><small>'+(g.home?'На главной':'Только в коллекциях')+' · '+real.filter(x=>x.tags?.includes(g.tag)).length+' мат.</small></span></button><button class="groupArt" onclick="groupPicture('+i+')">Обложка</button></div>').join('')
-  showPanel('Управление архивом','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(&quot;cats&quot;)">Категории</button><button class="chip chosen">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="reset" onclick="logout()">Выйти</button></div><button class="pill" onclick="editGroup()">Создать коллекцию</button><p class="small">Нажми на название, чтобы изменить подборку. Отметить одну или несколько коллекций можно в карточке материала.</p>'+list)
+  showPanel('Управление архивом','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(&quot;cats&quot;)">Категории</button><button class="chip chosen">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="reset" onclick="logout()">Выйти</button></div><button class="pill" onclick="editGroup()">Создать коллекцию</button><p class="small">Нажми на название, чтобы изменить подборку. Отметить одну или несколько коллекций можно в карточке материала.</p>'+list)
   note(message||'Коллекций: '+groupsList.length)
 }
 function groupPicture(i){
@@ -743,7 +795,7 @@ function editGroup(i=-1){
     task(()=>saveGroups(next,retired,g?'Коллекция сохранена':'Коллекция создана. Теперь можно выбрать обложку.'))
   }
 }
-async function saveGroups(items,old,message,nextCredits=null){
+async function saveGroups(items,old,message,nextCredits=null,afterSave=null){
   if(!admin||!libraryReady)throw Error('Проверь вход и подключение к архиву.')
   const description=JSON.stringify({v:1,items,retired:old,credits:nextCredits??credits})
   const table=db.from('materials')
@@ -756,7 +808,7 @@ async function saveGroups(items,old,message,nextCredits=null){
     await checked(query.select('id').single())
   }else await checked(table.insert({id:DESIGN,title:'Оформление Muse Archive',published:true,is_outfit:false,description}).select('id').single())
   dirty=false
-  try{await loadAll();if(nextCredits!==null)creditDashboard(message);else groupDashboard(message)}catch{box.innerHTML='';note('Сохранено. Обнови страницу для проверки.')}
+  try{await loadAll();if(afterSave)afterSave(message);else if(nextCredits!==null)creditDashboard(message);else groupDashboard(message)}catch{box.innerHTML='';note('Сохранено. Обнови страницу для проверки.')}
 }
 const leaves=s=>Object.fromEntries(s.split('|').map(v=>[v,null]))
 const tree={
@@ -1159,7 +1211,7 @@ function changeUnpublished(){
 function dashboard(k='materials',message=''){
 pageKind=k;editing=null
 const isCat=k==='cats'
-showPanel('Управление архивом','<div class="tools"><button class="chip '+(!isCat?'chosen':'')+'" onclick="dashboard()">Материалы</button><button class="chip '+(isCat?'chosen':'')+'" onclick="dashboard(\'cats\')">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="reset" onclick="logout()">Выйти</button></div><div class="tools">'+(isCat?'<button class="pill" onclick="editCategory()">Добавить категорию</button>':'<button class="pill" onclick="edit()">Добавить материал</button><button class="glass" onclick="edit(null,true)">Создать образ</button>')+'</div>'+(isCat?'<input type="search" placeholder="Поиск по названию"><div id="entries"></div>':'<div id="desk"></div>'))
+showPanel('Управление архивом','<div class="tools"><button class="chip '+(!isCat?'chosen':'')+'" onclick="dashboard()">Материалы</button><button class="chip '+(isCat?'chosen':'')+'" onclick="dashboard(\'cats\')">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="reset" onclick="logout()">Выйти</button></div><div class="tools">'+(isCat?'<button class="pill" onclick="editCategory()">Добавить категорию</button>':'<button class="pill" onclick="edit()">Добавить материал</button><button class="glass" onclick="edit(null,true)">Создать образ</button>')+'</div>'+(isCat?'<input type="search" placeholder="Поиск по названию"><div id="entries"></div>':'<div id="desk"></div>'))
 note(message)
 if(isCat)manageTree();else mountDesk()
 }
@@ -1550,7 +1602,7 @@ let list=(from,to)=>'<div class="swatches">'+slots.slice(from,to).map((s,i)=>{
 let n=from+i,path=s.category?s.category.image_url:s.group?groupPath(s.group):configImage(s.n)
 let thumb=path?framed(path,s.label):n<2?'<span class="defaultArt d'+n+'"></span>':s.group?setCover(s.index):cover(n-2-sets.length)
 return '<button class="swatch" onclick="designEdit('+n+')">'+thumb+'<span>'+h(n===1?'Нижний баннер · Избранное':s.label)+'</span></button>'}).join('')+'</div>'
-showPanel('Оформление','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(\'cats\')">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip chosen">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="reset" onclick="logout()">Выйти</button></div><h3>Баннеры</h3>'+list(0,2)+'<h3>Основные категории</h3>'+list(2+sets.length)+'<h3>Коллекции</h3>'+list(2,2+sets.length)+'<p class="small">Обложки подкатегорий можно менять во вкладке «Категории».</p>')
+showPanel('Оформление','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(\'cats\')">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip chosen">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="reset" onclick="logout()">Выйти</button></div><h3>Баннеры</h3>'+list(0,2)+'<h3>Основные категории</h3>'+list(2+sets.length)+'<h3>Коллекции</h3>'+list(2,2+sets.length)+'<p class="small">Обложки подкатегорий можно менять во вкладке «Категории».</p>')
 note(message)}
 function designEdit(i){
 chosen=slots[i];let path=chosen.category?chosen.category.image_url:chosen.group?groupPath(chosen.group):configImage(chosen.n)
