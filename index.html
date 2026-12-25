@@ -609,6 +609,15 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 .noteAlbum button[aria-pressed=true]{outline:2px solid #e4b7ce}
 #root .authorNote .noteAlbum>div img.art{height:46px;border-radius:8px}
 @media(max-width:680px){#root .noteAlbum{width:min(100%,290px);align-self:center}}
+#root .recentStrip .materialsGrid{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 60px)/6);grid-template-rows:auto;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#806778 transparent;padding:2px 0 9px}
+#root .recentStrip .item{scroll-snap-align:start;width:100%;margin:0}
+#root .recentStrip .item>button:first-child{display:block;width:100%}
+.freshMark{position:absolute;left:7px;top:7px;border-radius:20px;background:#301e2bef;color:#ffe7f3;border:1px solid #f4c9dd66;padding:5px 10px;font:500 12px/1.2 system-ui;pointer-events:none}
+.recentNav{display:flex;gap:8px;justify-content:flex-end;margin-top:3px}
+.recentNav button{background:#dcaac310;color:#ecd1df;border:1px solid #dcaac345;border-radius:50%;width:40px;height:40px;font:26px/1 Georgia;padding:0 0 4px}
+.recentNav button:disabled{opacity:.3}
+@media(max-width:980px){#root .recentStrip .materialsGrid{grid-auto-columns:calc((100% - 36px)/4)}}
+@media(max-width:680px){#root .recentStrip .materialsGrid{grid-auto-columns:calc((100% - 12px)/2)}.recentStrip .row h2{font-size:clamp(20px,5.5vw,29px)}}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -826,7 +835,7 @@ function readGroups(record){
 }
 const extraPrefix='muse:category:'
 function extraIds(x){return (x.tags||[]).filter(t=>t.startsWith(extraPrefix)).map(t=>t.slice(extraPrefix.length)).filter(id=>id!==x.category_id&&cat(id))}
-function plainTags(tags=[]){return (tags||[]).filter(t=>t!==hiddenMark&&!t.startsWith(extraPrefix)&&!t.startsWith(pieceTag)&&!retired.includes(t)&&!groupsList.some(g=>g.tag===t))}
+function plainTags(tags=[]){return (tags||[]).filter(t=>t!==hiddenMark&&!t.startsWith(pubPrefix)&&!t.startsWith(extraPrefix)&&!t.startsWith(pieceTag)&&!retired.includes(t)&&!groupsList.some(g=>g.tag===t))}
 function visitGroup(i){
   activeGroup=groupsList[i].id
   go('Коллекции',true)
@@ -1013,6 +1022,7 @@ function cover(i){if(!libraryReady)return '<span class="art waitingArt" aria-hid
 function build(){
 live=real.some(a=>a.published)
 unify()
+rows.sort((a,b)=>publication(b)-publication(a))
 cats.splice(0,cats.length,...categories.filter(c=>!c.parent_id).map(c=>c.name))
 for(let k of Object.keys(tree))delete tree[k]
 for(let c of categories.filter(browsable)){let node=tree;for(let key of pathFor(c.id).split('/')){if(!Object.hasOwn(node,key)||!node[key])Object.defineProperty(node,key,{enumerable:true,configurable:true,writable:true,value:Object.create(null)});node=node[key]}}
@@ -1160,12 +1170,64 @@ function badgeCount(n){
  const unit=n%100>=11&&n%100<=14?'деталей':n%10===1?'деталь':[2,3,4].includes(n%10)?'детали':'деталей'
  return '<span class="lookCount">✧ '+n+' '+unit+'</span>'
 }
-function cards(ids){
+const pubPrefix='muse:published:'
+const freshFor=72*3600000
+function publication(a){
+ const tag=a?.tags?.find(t=>t.startsWith(pubPrefix))
+ return Number(tag?.slice(pubPrefix.length))||Date.parse(a?.created_at)||0
+}
+function publicationTags(x){
+ const stored=x.tags?.find(t=>t.startsWith(pubPrefix))
+ if(stored)return [stored]
+ if(x.published||statusOf(x)==='hidden')return publication(x)?[pubPrefix+publication(x)]:[]
+ return []
+}
+function freshMark(a){
+ const time=publication(a),now=Date.now()
+ return time<=now&&now<time+freshFor?'<span class="freshMark" data-until="'+(time+freshFor)+'">Новинка ♡</span>':''
+}
+let freshTimer
+function expireMarks(){
+ clearTimeout(freshTimer)
+ let next=Infinity
+ for(const el of document.querySelectorAll('.freshMark')){
+  const ms=Number(el.dataset.until)-Date.now()
+  if(ms<=0)el.remove()
+  else next=Math.min(next,ms)
+ }
+ if(isFinite(next))freshTimer=setTimeout(expireMarks,next+10)
+}
+document.addEventListener('visibilitychange',expireMarks)
+function recentStrip(ids){
+ return '<section class="recentStrip" aria-label="Недавно добавлено">'+head('Недавно добавлено','Каталог')+cards(ids,true)+'<div class="recentNav" hidden><button aria-label="Предыдущие карточки">‹</button><button aria-label="Следующие карточки">›</button></div></section>'
+}
+function setupStrip(offset){
+ const rail=root.querySelector('.recentStrip .materialsGrid')
+ if(!rail)return
+ rail.tabIndex=0
+ rail.setAttribute('aria-label','Последние публикации')
+ const nav=rail.nextElementSibling,[prev,next]=nav.children
+ const sync=()=>{
+  const max=rail.scrollWidth-rail.clientWidth
+  nav.hidden=max<2;prev.disabled=rail.scrollLeft<2;next.disabled=rail.scrollLeft>=max-2
+ }
+ rail.scrollLeft=offset
+ rail.onscroll=sync
+ const step=dir=>{
+  const pitch=rail.firstElementChild.offsetWidth+parseFloat(getComputedStyle(rail).columnGap)
+  rail.scrollBy({left:dir*pitch*Math.max(1,Math.floor((rail.clientWidth+1)/pitch)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
+ prev.onclick=()=>step(-1);next.onclick=()=>step(1)
+ sync()
+}
+window.addEventListener('resize',()=>root.querySelector('.recentStrip .materialsGrid')?.onscroll?.())
+
+function cards(ids,recent=false){
  return '<div class="grid materialsGrid">'+ids.map(i=>{
  const a=rows[i],count=a.is_outfit?a.outfit_parts.length:0,n=pickDetail(i)
  const open='liveDetail('+i+',-1,'+n+')'
  const extras=mode==='Избранное'?favParts(i):n>=0?[n]:[]
- return '<div class="tile item"><button title="'+h(a.title)+'" aria-label="'+h(a.title)+'" onclick="'+open+'">'+thumb(i)+(count?badgeCount(count):'')+'</button><div class="cardFoot"><button class="cardTitle" onclick="'+open+'">'+h(a.title)+'</button>'+like(i)+'</div>'+extras.map(j=>'<button class="pieceLink" onclick="liveDetail('+i+',-1,'+j+')">'+(mode==='Избранное'?'♥ ':'↳ ')+h(a.outfit_parts[j].title)+'</button>').join('')+'</div>'
+ return '<div class="tile item"><button title="'+h(a.title)+'" aria-label="'+h(a.title)+'" onclick="'+open+'">'+thumb(i)+(recent?freshMark(a):'')+(count?badgeCount(count):'')+'</button><div class="cardFoot"><button class="cardTitle" onclick="'+open+'">'+h(a.title)+'</button>'+like(i)+'</div>'+extras.map(j=>'<button class="pieceLink" onclick="liveDetail('+i+',-1,'+j+')">'+(mode==='Избранное'?'♥ ':'↳ ')+h(a.outfit_parts[j].title)+'</button>').join('')+'</div>'
  }).join('')+'</div>'
 }
 function realBlocks(a){return [['Промтик ♡',a.prompt]].filter(x=>String(x[1]||'').trim()).map(([t,v])=>'<div class="block"><div class="row"><b>'+t+'</b><button class="copy" onclick="copyText(this)">Копировать</button></div><div style="white-space:pre-wrap">'+h(v)+'</div></div>').join('')}
@@ -1198,8 +1260,10 @@ modal.innerHTML='<div class="row bar">'+(j<0?'<b>'+h(pathFor(flatRoot(a.category
 if(!modal.open)modal.showModal();modal.scrollTop=0;if(list.length)attachParts(list,i,start)
 }
 function homePage(){
-let ids=data.map((_,i)=>i),popular=live?ids.filter(i=>rows[i].is_popular):[],recent=ids.slice(0,6)
-root.innerHTML='<section>'+head('Категории','Каталог')+'<div class="grid">'+cats.map((c,i)=>'<button class="tile cat" onclick="go(cats['+i+'])">'+cover(i)+'<span>'+h(c)+'</span></button>').join('')+'</div></section>'+(libraryReady&&groupsList.some(g=>g.home)?'<section>'+head('Коллекции','Коллекции')+collections(true)+'</section>':'')+(popular.length?'<section>'+head('Популярное')+cards(popular.slice(0,6))+'</section>':'')+(recent.length?'<section>'+head('Недавно добавлено','Каталог')+cards(recent)+'</section>':'')+'<section class="banner'+(!libraryReady?' pendingArt':'')+'"><h2>Избранное ♡</h2><button class="pill" onclick="go(\'Избранное\')">Открыть избранное</button></section>'+publicCredits()
+let ids=data.map((_,i)=>i),popular=live?ids.filter(i=>rows[i].is_popular):[],recent=ids.slice(0,12)
+const offset=root.querySelector(".recentStrip .materialsGrid")?.scrollLeft||0
+root.innerHTML='<section>'+head('Категории','Каталог')+'<div class="grid">'+cats.map((c,i)=>'<button class="tile cat" onclick="go(cats['+i+'])">'+cover(i)+'<span>'+h(c)+'</span></button>').join('')+'</div></section>'+(libraryReady&&groupsList.some(g=>g.home)?'<section>'+head('Коллекции','Коллекции')+collections(true)+'</section>':'')+(popular.length?'<section>'+head('Популярное')+cards(popular.slice(0,6))+'</section>':'')+(recent.length?recentStrip(recent):'')+'<section class="banner'+(!libraryReady?' pendingArt':'')+'"><h2>Избранное ♡</h2><button class="pill" onclick="go(\'Избранное\')">Открыть избранное</button></section>'+publicCredits()
+setupStrip(offset);expireMarks()
 }
 
 const panel=$('panel'),box=$('box')
@@ -1292,6 +1356,7 @@ function changeUnpublished(){
  const x=editing,hide=statusOf(x)!=='hidden'
  task(async()=>{
   const tags=(x.tags||[]).filter(t=>t!==hiddenMark)
+  if(!hide&&!tags.some(t=>t.startsWith(pubPrefix)))tags.push(...publicationTags(x))
   if(hide)tags.push(hiddenMark)
   await checked(db.from('materials').update({tags}).eq('id',x.id).eq('published',false).select('id').single())
   await finish(hide?'Перенесено в скрытые':'Перенесено в черновики')
@@ -1588,7 +1653,7 @@ function syncExtras(){
   $('extraList').append(btn)
  }
 }
-function entryTags(x,f){return [...new Set([...plainTags(x.tags),...(x.tags||[]).filter(t=>t.startsWith(extraPrefix)&&flatRoot(t.slice(extraPrefix.length))!==t.slice(extraPrefix.length)),...f.getAll('collection'),...f.getAll('extraCat').filter(id=>id!==f.get('category_id')&&cat(id)).map(id=>extraPrefix+id)])]}
+function entryTags(x,f){return [...new Set([...publicationTags(x),...plainTags(x.tags),...(x.tags||[]).filter(t=>t.startsWith(extraPrefix)&&flatRoot(t.slice(extraPrefix.length))!==t.slice(extraPrefix.length)),...f.getAll('collection'),...f.getAll('extraCat').filter(id=>id!==f.get('category_id')&&cat(id)).map(id=>extraPrefix+id)])]}
 function edit(id,look=false){
 let x=real.find(a=>a.id===id)||{};editing=x;look=x.is_outfit??look
 showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+galleryField('gallery')+picker('category_id',x.category_id,null,look)+extraPicker(x)+textFields(x)+'<details class="attributes"><summary>Дополнительно <small>· необязательно</small></summary><p class="small">Выбери нужные параметры. Остальные можно пропустить.</p><div class="attrGroup">'+attrPicker('style','Стиль',x.style)+attrPicker('season','Сезон',x.season)+attrPicker('era','Эпоха',x.era)+attrPicker('country','Страна',x.country)+'</div></details>'+'<fieldset><legend>Коллекции</legend>'+groupFields(x)+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><p>Детали будут открываться внутри образа. В выбранных разделах появится обложка образа.</p><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true;document.getElementById(&quot;components&quot;).lastElementChild.scrollIntoView({block:&quot;start&quot;})">Добавить деталь</button>':'')+actions(id,false)+'</form>')
@@ -1635,7 +1700,11 @@ try{
 if(imgs.length)await checked(db.from('material_images').insert(imgs.map((image_url,sort_order)=>({image_url,sort_order:pointIndex>0&&sort_order===pointIndex?markedOrder:sort_order,material_id:id}))))
 if(partsData.length)await checked(db.from('outfit_parts').insert(partsData.map(p=>({...p,outfit_id:id}))))
 for(let table of ['material_images','outfit_parts'])if(x[table]?.length)await checked(db.from(table).delete().in('id',x[table].map(o=>o.id)))
-if(publish)await checked(db.from('materials').update({published:true}).eq('id',id).select().single())
+if(publish){
+ const final={published:true}
+ if(!m.tags.some(t=>t.startsWith(pubPrefix)))final.tags=[...m.tags,pubPrefix+Date.now()]
+ await checked(db.from('materials').update(final).eq('id',id).select().single())
+}
 }catch(e){throw Error('Запись могла сохраниться частично как черновик. Обнови страницу и проверь её перед повтором. '+e.message)}
 await finish(publish?'Опубликовано':hiding?'Материал скрыт':'Черновик сохранён')}
 async function finish(message){dirty=false;branch='';filters={};facet='';try{await loadAll();dashboard(pageKind,message)}catch{box.innerHTML='';note('Изменения отправлены. Обнови страницу для проверки.')}}
