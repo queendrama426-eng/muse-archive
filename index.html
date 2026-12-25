@@ -924,7 +924,7 @@ const tree={
  Одежда:{
  Современная:leaves('Повседневная|Нарядная|Вечерняя|Нижнее бельё|Купальники|Домашняя|Спортивная|Деловая|Уличная'),
  Историческая:leaves('Китай|Япония|Корея|Славянская одежда|Европа|Российская империя'),
- Фэнтези:leaves('Эльфийская одежда|Ведьминские наряды|Магическая академия|Королевские наряды|Фэнтези-принцессы|Тёмное фэнтези|Лесная магия|Сказочные наряды|Волшебные существа|Военные наряды|Кочевники и странники')},
+ Фэнтези:null},
  Обувь:null, Причёски:null, Украшения:null, Аксессуары:null, Образы:null
 }
 const paths=[]
@@ -1081,11 +1081,12 @@ function flatRoot(id){
   c=cat(c.parent_id)
  }
  if(line[0]?.name!=='Одежда')return c?.id||id
+ if(line[1]?.name==='Фэнтези')return line[1].id
  return line[1]?.name==='Историческая'&&line.length>3?line[2].id:id
 }
 function canBranch(c){
  const path=pathFor(c.id).split('/')
- return path[0]==='Одежда'&&(path[1]!=='Историческая'||path.length<3)
+ return path[0]==='Одежда'&&path[1]!=='Фэнтези'&&(path[1]!=='Историческая'||path.length<3)
 }
 function browsable(c){return flatRoot(c.id)===c.id}
 function partCategory(a,n){
