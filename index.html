@@ -593,6 +593,22 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 #authorForm .authorShow{display:flex;align-items:center;gap:10px}
 #authorForm .danger{padding:14px 0}
 @media(max-width:680px){#root .authorNote{flex-direction:column;align-items:stretch}#root .authorNote img.art{width:auto;max-width:100%;max-height:190px;align-self:center}.authorNote p{font-size:15px}}
+.coverGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr));gap:10px;margin:12px 0}
+.coverGrid>div{position:relative;text-align:center;min-width:0}
+#panel .pickCover{display:block;width:100%;padding:0;border:1px solid #ffffff30;border-radius:14px;overflow:hidden;font:14px system-ui;color:#eee1e9;background:#17121a}
+.pickCover img{display:block;width:100%;height:118px;object-fit:contain}
+.pickCover span{display:block;padding:9px 0}
+#panel .pickCover[aria-pressed=true]{border-color:#e4b7ce;background:#543748}
+#panel .removePic{position:absolute;top:3px;right:3px;border-radius:50%;background:#130d17d9;color:white;font:22px system-ui;padding:0;width:35px;height:35px}
+.coverGrid small{font:13px system-ui;color:#e5c4d5}
+#root .noteAlbum{width:min(230px,30%);flex:none}
+.noteAlbum button{display:block;padding:0;width:100%}
+#root .authorNote .noteAlbum img.art{width:100%;max-width:100%;height:200px;object-fit:contain}
+.noteAlbum>div{display:flex;gap:6px;overflow:auto;margin-top:8px;padding:3px}
+.noteAlbum>div button{flex:0 0 46px;border-radius:10px;overflow:hidden}
+.noteAlbum button[aria-pressed=true]{outline:2px solid #e4b7ce}
+#root .authorNote .noteAlbum>div img.art{height:46px;border-radius:8px}
+@media(max-width:680px){#root .noteAlbum{width:min(100%,290px);align-self:center}}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -643,7 +659,79 @@ function publicCredits(){
     return cards.length?'<section class="creditSection">'+head(name)+'<div class="creditGrid">'+cards.map(c=>creditCard(c)).join('')+'</div></section>':''
   }).join('')
 }
-async function authorImage(f,old){
+const markedOrder=30000
+function galleryField(name){
+ return '<fieldset class="files photoSet"><legend>Фото и GIF</legend><p class="guide">Добавляй по одному или сразу несколько. Нажми на фото, чтобы сделать его обложкой.</p><div class="coverGrid"></div><input type="file" multiple name="'+name+'" accept="image/jpeg,image/png,image/webp,image/gif"></fieldset>'
+}
+function initGallery(form,items,marked){
+ const grid=form.querySelector('.coverGrid'),input=grid.nextElementSibling
+ let cover=items[0],source=items.find(t=>t.ref===marked)
+ const pinned=()=>Array.from(form.querySelectorAll('.part')).find(el=>el.pin)
+ form.galleryState={
+  ordered:()=>cover?[cover,...items.filter(x=>x!==cover)]:[],
+  source:()=>pinned()?.srcRef??source?.ref??cover?.ref
+ }
+ function paint(){
+  grid.replaceChildren()
+  for(const [i,t] of items.entries()){
+   const cell=document.createElement('div')
+   const picked=t===cover,hasPins=pinned()?.srcRef===t.ref
+   cell.innerHTML='<button type="button" class="pickCover" aria-pressed="'+picked+'" aria-label="Фото '+(i+1)+' · сделать обложкой">'+(t.file?'<img alt="">':photo(t.path,''))+'<span>'+(picked?'✓ Обложка':'На главную')+'</span></button><button type="button" class="removePic" aria-label="Убрать фото '+(i+1)+'">×</button>'+(hasPins?'<small>С точками</small>':'')
+   if(t.file)cell.querySelector('img').src=t.preview
+   cell.firstChild.onclick=()=>{
+    if(t===cover)return
+    cover=t;dirty=true;paint();grid.children[i].firstChild.focus({preventScroll:true})
+   }
+   cell.children[1].onclick=()=>{
+    if(pinned()?.srcRef===t.ref){note('На этом фото отмечены детали. Можно выбрать другую обложку, сохранив фото с точками.');return}
+    if(t.preview)URL.revokeObjectURL(t.preview)
+    items.splice(i,1)
+    if(t===source)source=null
+    if(t===cover)cover=items[0]
+    dirty=true;paint()
+   }
+   grid.append(cell)
+  }
+ }
+ input.onchange=()=>{
+  const files=Array.from(input.files);input.value=''
+  if(files.some(f=>!Object.hasOwn(formats,f.type)||f.size>20*1024*1024))return note('Выбери JPG, PNG, GIF или WebP до 20 МБ каждый.')
+  for(const file of files)items.push({ref:file,file,preview:URL.createObjectURL(file)})
+  cover??=items[0];dirty=true;note('');paint()
+ }
+ const obs=new MutationObserver(()=>{if(!form.isConnected){obs.disconnect();for(const t of items)if(t.preview)URL.revokeObjectURL(t.preview)}})
+ obs.observe(box,{childList:true})
+ form.galleryState.paint=paint
+ paint()
+}
+async function storeGallery(form,author=false){
+ const result=[]
+ for(const t of form.galleryState.ordered()){
+  if(!t.saved&&t.file){
+   const f=new FormData()
+   f.set('avatar',t.file)
+   t.saved=author?await authorImage(f,null,result.length):(await upload(f,'avatar'))[0]
+  }
+  result.push(t.saved||t.ref)
+ }
+ return result
+}
+function notePhotos(c){
+ return (c?.images??[c?.image]).filter(Boolean).map(ref=>({ref,path:decor.find(d=>d.id===ref)?.image_url})).filter(t=>t.path)
+}
+function noteAlbum(c){
+ const items=notePhotos(c)
+ if(!items.length)return ''
+ if(items.length===1)return photo(items[0].path,'')
+ return '<div class="noteAlbum"><button type="button" aria-label="Увеличить фото" onclick="zoomFile(this)" data-path="'+h(items[0].path)+'">'+photo(items[0].path,'')+'</button><div>'+items.map((t,i)=>'<button type="button" aria-label="Показать фото '+(i+1)+'" aria-pressed="'+(i===0)+'" data-path="'+h(t.path)+'" onclick="switchNote(this)">'+photo(t.path,'')+'</button>').join('')+'</div></div>'
+}
+function switchNote(btn){
+ const main=btn.closest('.noteAlbum').firstChild
+ for(const b of btn.parentElement.children)b.setAttribute('aria-pressed',String(b===btn))
+ main.dataset.path=btn.dataset.path;main.innerHTML=photo(btn.dataset.path,'')
+}
+
+async function authorImage(f,old,offset=0){
       let image=f.has('keep_avatar')?old?.image:null
       if(f.get('avatar')?.name){
         const [path]=await upload(f,'avatar')
@@ -652,14 +740,14 @@ async function authorImage(f,old){
           await loadAll()
         }
         image=crypto.randomUUID()
-        await checked(db.from('material_images').insert({id:image,material_id:DESIGN,image_url:path,sort_order:Math.max(5,...decor.map(d=>d.sort_order||0))+1}).select('id').single())
+        await checked(db.from('material_images').insert({id:image,material_id:DESIGN,image_url:path,sort_order:Math.max(5,...decor.map(d=>d.sort_order||0))+1+offset}).select('id').single())
       }
   return image
 }
 function authorCard(c){
- const path=c.image&&decor.find(d=>d.id===c.image)?.image_url
+ 
  const links=(c.links||[]).filter(l=>creditUrl(l.url)).map(l=>'<a href="'+h(creditUrl(l.url))+'" target="_blank" rel="noopener noreferrer">'+h(l.label||new URL(l.url).hostname)+' ↗</a>').join('')
- return '<section class="authorNote">'+(path?photo(path,''):'')+'<div><h2>'+h(c.name)+'</h2><p>'+h(c.text)+'</p>'+(c.signature?'<em>'+h(c.signature)+'</em>':'')+(links?'<div class="authorLinks">'+links+'</div>':'')+'</div></section>'
+ return '<section class="authorNote">'+noteAlbum(c)+'<div><h2>'+h(c.name)+'</h2><p>'+h(c.text)+'</p>'+(c.signature?'<em>'+h(c.signature)+'</em>':'')+(links?'<div class="authorLinks">'+links+'</div>':'')+'</div></section>'
 }
 function authorDashboard(message=''){
  pageKind='notes';editing=null
@@ -670,7 +758,8 @@ function authorDashboard(message=''){
 function editAuthor(i=-1){
  const list=credits.filter(c=>c.kind===2),old=list[i],others=credits.filter(c=>c.kind!==2),rest=list.filter(c=>c!==old)
  const path=old?.image&&decor.find(d=>d.id===old.image)?.image_url
- showPanel(old?'Изменить заметку':'Добавить заметку','<form id="authorForm">'+field('name','Заголовок',old?.name??'Заметка от автора ♡','required')+'<label>Текст заметки<textarea required name="text" rows="6" placeholder="Напиши здесь своё обращение…">'+h(old?.text)+'</textarea></label>'+photoField('avatar','GIF или картинка · по желанию',[path])+'<p class="guide">До 20 МБ. На телефоне картинка будет над текстом.</p>'+field('signature','Подпись · по желанию',old?.signature)+'<label>Ссылки · по одной на строку<textarea name="links" rows="2" placeholder="Мой канал | https://t.me/example">'+h((old?.links||[]).map(l=>(l.label?l.label+' | ':'')+l.url).join('\n'))+'</textarea></label><label>Место среди заметок<input type="number" name="pos" min="1" max="'+(rest.length+1)+'" value="'+(old?i+1:rest.length+1)+'" required></label><label class="authorShow"><input type="checkbox" name="visible" '+(old?.hidden?'':'checked')+'> Показывать на главной</label>'+(old?'<button type="button" class="danger" id="deleteAuthor">Удалить заметку</button>':'')+'<div class="tools sticky"><button class="pill">Сохранить</button><button type="button" class="chip" onclick="if(leave())authorDashboard()">Назад</button></div></form>')
+ showPanel(old?'Изменить заметку':'Добавить заметку','<form id="authorForm">'+field('name','Заголовок',old?.name??'Заметка от автора ♡','required')+'<label>Текст заметки<textarea required name="text" rows="6" placeholder="Напиши здесь своё обращение…">'+h(old?.text)+'</textarea></label>'+galleryField('avatar')+'<p class="guide">До 20 МБ. На телефоне картинка будет над текстом.</p>'+field('signature','Подпись · по желанию',old?.signature)+'<label>Ссылки · по одной на строку<textarea name="links" rows="2" placeholder="Мой канал | https://t.me/example">'+h((old?.links||[]).map(l=>(l.label?l.label+' | ':'')+l.url).join('\n'))+'</textarea></label><label>Место среди заметок<input type="number" name="pos" min="1" max="'+(rest.length+1)+'" value="'+(old?i+1:rest.length+1)+'" required></label><label class="authorShow"><input type="checkbox" name="visible" '+(old?.hidden?'':'checked')+'> Показывать на главной</label>'+(old?'<button type="button" class="danger" id="deleteAuthor">Удалить заметку</button>':'')+'<div class="tools sticky"><button class="pill">Сохранить</button><button type="button" class="chip" onclick="if(leave())authorDashboard()">Назад</button></div></form>')
+ initGallery($('authorForm'),notePhotos(old))
  const save=message=>saveGroups(groupsList,retired,message,others.concat(rest),authorDashboard)
  if(old)$('deleteAuthor').onclick=()=>{if(confirm('Удалить заметку «'+old.name+'»?'))task(()=>save('Заметка удалена'))}
  $('authorForm').onsubmit=e=>{
@@ -685,9 +774,9 @@ function editAuthor(i=-1){
    }
    task(async()=>{
      if(!admin||!libraryReady)throw Error('Проверь вход и подключение к архиву.')
-     const image=await authorImage(f,old)
+     const images=await storeGallery(e.target,true),image=images[0]||null
      const items=rest.slice()
-     items.splice(+value('pos')-1,0,{kind:2,name:value('name'),text:value('text'),signature:value('signature'),links,image,hidden:!f.has('visible')})
+     items.splice(+value('pos')-1,0,{kind:2,name:value('name'),text:value('text'),signature:value('signature'),links,image,images,hidden:!f.has('visible')})
      await saveGroups(groupsList,retired,f.has('visible')?'Заметка опубликована':'Заметка скрыта с главной',others.concat(items),authorDashboard)
    })
  }
@@ -1099,6 +1188,7 @@ function materialBadges(a,m){
 }
 function liveDetail(i,j=-1,start=-1){
 let a=rows[i],m=j<0?a:a.outfit_parts[j],imgs=j<0?a.material_images:[m],list=j<0&&a.is_outfit?a.outfit_parts:[]
+if(list.length&&imgs.some(t=>t.sort_order===markedOrder))imgs=[...imgs].sort((a,b)=>Number(b.sort_order===markedOrder)-Number(a.sort_order===markedOrder))
 const hasPrompt=!!String(m.prompt||'').trim()
 const partPrompts=list.some(p=>String(p.prompt||'').trim())
 const jump=hasPrompt?'Промтик ♡':''
@@ -1306,7 +1396,7 @@ function partOrder(i,p){
 }
 function outfitSource(){
  const form=$('editor')
- return form.querySelector('[name=keep_gallery]:checked')?.value||form.querySelector('[name=gallery]').files[0]
+ return form.galleryState.source()
 }
 function setupPart(el,x){
  const type=el.querySelector('select'),file=el.querySelector('[name=piece]')
@@ -1318,7 +1408,7 @@ function setupPart(el,x){
  const preview=tools.lastElementChild
  function resetCut(){el.cut=null;el.pin=null;preview.replaceChildren();file.closest('fieldset').hidden=false}
  file.addEventListener('change',resetCut)
- if(el.pin)preview.textContent='Точка на обложке сохранена'
+ if(el.pin)preview.textContent='Точка на фото сохранена'
  tools.firstElementChild.onclick=()=>openCut(el,preview,resetCut)
  pieceTree(el,x,type)
  file.closest('fieldset').querySelector('[name=keep_piece]')?.addEventListener('change',e=>{if(!e.target.checked){el.pin=null;preview.replaceChildren()}else if(!file.files.length){el.pin=pinOf(x)}})
@@ -1398,7 +1488,7 @@ async function openCut(el,preview,reset){
    if(!dlg.open)return
    if(!blob)throw Error()
    el.cut=new File([blob],'detail.'+formats[blob.type],{type:blob.type})
-   el.pin=pin||center();el.cutBox={...box};el.srcRef=ref
+   el.pin=pin||center();el.cutBox={...box};el.srcRef=ref;$('editor').galleryState.paint()
    el.querySelector('[name=piece]').value=''
    el.querySelector('.files').hidden=true
    const undo=document.createElement('button');undo.type='button';undo.textContent='Отменить выделение'
@@ -1501,8 +1591,11 @@ function syncExtras(){
 function entryTags(x,f){return [...new Set([...plainTags(x.tags),...(x.tags||[]).filter(t=>t.startsWith(extraPrefix)&&flatRoot(t.slice(extraPrefix.length))!==t.slice(extraPrefix.length)),...f.getAll('collection'),...f.getAll('extraCat').filter(id=>id!==f.get('category_id')&&cat(id)).map(id=>extraPrefix+id)])]}
 function edit(id,look=false){
 let x=real.find(a=>a.id===id)||{};editing=x;look=x.is_outfit??look
-showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+photoField('gallery','Фотографии · первая будет обложкой',(x.material_images||[]).map(y=>y.image_url),true)+picker('category_id',x.category_id,null,look)+extraPicker(x)+textFields(x)+'<details class="attributes"><summary>Дополнительно <small>· необязательно</small></summary><p class="small">Выбери нужные параметры. Остальные можно пропустить.</p><div class="attrGroup">'+attrPicker('style','Стиль',x.style)+attrPicker('season','Сезон',x.season)+attrPicker('era','Эпоха',x.era)+attrPicker('country','Страна',x.country)+'</div></details>'+'<fieldset><legend>Коллекции</legend>'+groupFields(x)+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><p>Детали будут открываться внутри образа. В выбранных разделах появится обложка образа.</p><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true;document.getElementById(&quot;components&quot;).lastElementChild.scrollIntoView({block:&quot;start&quot;})">Добавить деталь</button>':'')+actions(id,false)+'</form>')
+showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+galleryField('gallery')+picker('category_id',x.category_id,null,look)+extraPicker(x)+textFields(x)+'<details class="attributes"><summary>Дополнительно <small>· необязательно</small></summary><p class="small">Выбери нужные параметры. Остальные можно пропустить.</p><div class="attrGroup">'+attrPicker('style','Стиль',x.style)+attrPicker('season','Сезон',x.season)+attrPicker('era','Эпоха',x.era)+attrPicker('country','Страна',x.country)+'</div></details>'+'<fieldset><legend>Коллекции</legend>'+groupFields(x)+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><p>Детали будут открываться внутри образа. В выбранных разделах появится обложка образа.</p><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true;document.getElementById(&quot;components&quot;).lastElementChild.scrollIntoView({block:&quot;start&quot;})">Добавить деталь</button>':'')+actions(id,false)+'</form>')
+const pics=x.material_images||[]
+initGallery($('editor'),pics.map(y=>({ref:y.image_url,path:y.image_url})),look&&x.outfit_parts?.some(pinOf)?(pics.find(y=>y.sort_order===markedOrder)||pics[0])?.image_url:null)
 syncExtras();if(look)for(let p of x.outfit_parts||[])addPart(p)
+$('editor').galleryState.paint()
 $('editor').onsubmit=e=>{e.preventDefault();if(!validPicker())return;task(()=>saveEntry(x,look,e.submitter?.value==='publish'))}
 }
 
@@ -1523,7 +1616,9 @@ if(look)for(const el of $('components').children){
  if(el.pin&&el.srcRef!==outfitSource())throw Error('Обложка изменилась. Выдели детали заново на новом фото.')
 
 }
-let imgs=await upload(f,'gallery',true)
+const gallery=$('editor').galleryState
+const pointIndex=look&&$('editor').querySelector('.part')&&Array.from($('components').children).some(el=>el.pin)?gallery.ordered().findIndex(t=>t.ref===outfitSource()):-1
+let imgs=await storeGallery($('editor'))
 if(publish&&!imgs.length)throw Error('Для публикации добавь фото.')
 if(look)for(let el of $('components').children){
 let pf=new FormData();for(let control of el.querySelectorAll('[name]')){if(control.type==='file'){for(let file of control.files)pf.append(control.name,file)}else if(control.type!=='checkbox'||control.checked)pf.append(control.name,control.value)}
@@ -1537,7 +1632,7 @@ if(publish&&look&&!partsData.length)throw Error('Добавь хотя бы од
 let id=x.id||crypto.randomUUID();note('Сохранение…')
 let result=await checked((x.id?db.from('materials').update(m).eq('id',id):db.from('materials').insert({...m,id})).select().single())
 try{
-if(imgs.length)await checked(db.from('material_images').insert(imgs.map((image_url,sort_order)=>({image_url,sort_order,material_id:id}))))
+if(imgs.length)await checked(db.from('material_images').insert(imgs.map((image_url,sort_order)=>({image_url,sort_order:pointIndex>0&&sort_order===pointIndex?markedOrder:sort_order,material_id:id}))))
 if(partsData.length)await checked(db.from('outfit_parts').insert(partsData.map(p=>({...p,outfit_id:id}))))
 for(let table of ['material_images','outfit_parts'])if(x[table]?.length)await checked(db.from(table).delete().in('id',x[table].map(o=>o.id)))
 if(publish)await checked(db.from('materials').update({published:true}).eq('id',id).select().single())
