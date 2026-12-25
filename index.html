@@ -923,7 +923,7 @@ const leaves=s=>Object.fromEntries(s.split('|').map(v=>[v,null]))
 const tree={
  Одежда:{
  Современная:leaves('Повседневная|Нарядная|Вечерняя|Нижнее бельё|Купальники|Домашняя|Спортивная|Деловая|Уличная'),
- Историческая:{Китай:leaves('Династия Хань|Династия Тан|Династия Мин|Династия Цин|Ханьфу'),Япония:leaves('Хэйан|Эдо|Мэйдзи|Традиционная одежда'),Корея:leaves('Три государства|Корё|Чосон'),'Славянская одежда':leaves('Древняя Русь|Средневековая Русь|Народные костюмы'),Европа:leaves('Средневековье|Возрождение|Барокко|Рококо|Викторианская эпоха'),'Российская империя':leaves('Дворянские наряды|Крестьянская одежда|Купеческие наряды|Бальные платья')},
+ Историческая:leaves('Китай|Япония|Корея|Славянская одежда|Европа|Российская империя'),
  Фэнтези:leaves('Эльфийская одежда|Ведьминские наряды|Магическая академия|Королевские наряды|Фэнтези-принцессы|Тёмное фэнтези|Лесная магия|Сказочные наряды|Волшебные существа|Военные наряды|Кочевники и странники')},
  Обувь:null, Причёски:null, Украшения:null, Аксессуары:null, Образы:null
 }
@@ -931,7 +931,7 @@ const paths=[]
 let branch='',facet='',fold=false
 const allPaths=[]
 function inside(i,p){return !p||allPaths[i].some(path=>path===p||path.startsWith(p+'/'))}
-function pick(p){if(p&&p===branch&&(!p.startsWith('Одежда')||!categories.some(c=>pathFor(c.id).startsWith(p+'/'))))return;branch=p===branch?p.split('/').slice(0,-1).join('/'):p;fold=false;facet='';render()}
+function pick(p){if(p&&p===branch&&(!p.startsWith('Одежда')||!categories.some(c=>browsable(c)&&pathFor(c.id).startsWith(p+'/'))))return;branch=p===branch?p.split('/').slice(0,-1).join('/'):p;fold=false;facet='';render()}
 function nodes(o,p,ids){return Object.entries(o).map(([label,sub],i)=>{
 if(!p&&label!=='Одежда')sub=null
 let key=p?p+'/'+label:label,active=branch===key||branch.startsWith(key+'/'),count=ids.filter(j=>inside(j,key)).length
@@ -1074,9 +1074,18 @@ function toggleFav(i){let id=keyOf(i);saved=saved.includes(id)?saved.filter(x=>x
 const pieceTag='muse:piece:'
 const oldPieces=new Map()
 function flatRoot(id){
- let c=cat(id),seen=new Set()
- while(c?.parent_id&&!seen.has(c.id)){seen.add(c.id);c=cat(c.parent_id)}
- return c?.name==='Одежда'?id:c?.id||id
+ let c=cat(id),line=[],seen=new Set()
+ while(c&&!seen.has(c.id)){
+  seen.add(c.id);line.unshift(c)
+  if(!c.parent_id)break
+  c=cat(c.parent_id)
+ }
+ if(line[0]?.name!=='Одежда')return c?.id||id
+ return line[1]?.name==='Историческая'&&line.length>3?line[2].id:id
+}
+function canBranch(c){
+ const path=pathFor(c.id).split('/')
+ return path[0]==='Одежда'&&(path[1]!=='Историческая'||path.length<3)
 }
 function browsable(c){return flatRoot(c.id)===c.id}
 function partCategory(a,n){
@@ -1127,7 +1136,7 @@ function pieceTree(el,x,type){
  function fill(c,holder,seen){
   if(!c||seen.has(c.id))return
   seen.add(c.id)
-  const kids=categories.filter(y=>y.parent_id===c.id)
+  const kids=categories.filter(y=>y.parent_id===c.id&&browsable(y))
   if(kids.length&&c!==top){
    const sub=document.createElement('details'),caption=document.createElement('summary')
    caption.textContent=c.name;sub.append(caption);holder.append(sub);holder=sub
@@ -1387,7 +1396,7 @@ function mountDesk(){
  <select aria-label="Сортировка" id="deskOrder"><option value="new">Сначала новые</option><option value="old">Сначала старые</option><option value="az">По названию</option></select></div>
  <div id="deskCount" role="status"></div><div id="deskList"></div><div id="deskPages"></div>`
  const list=real.map(x=>{
-  const paths=[x.category_id,...extraIds(x)].map(pathFor)
+  const paths=[x.category_id,...extraIds(x)].map(id=>pathFor(flatRoot(id)))
   const parts=x.outfit_parts||[]
   return {x,status:statusOf(x),paths,text:normalizeQuery([x.title,...paths,...parts.map(p=>p.title)].join(' '))}
  })
@@ -1469,7 +1478,7 @@ if(fieldName==='category_id'&&look){
 }
 const original=id
 id=flatRoot(id)
-scopeList=categories.filter(c=>browsable(c)&&(fieldName!=='parent'||pathFor(c.id).split('/')[0]==='Одежда')&&!(exclude&&(c.id===exclude||pathFor(c.id).startsWith(pathFor(exclude)+'/')))&&(look==null||((pathFor(c.id).split('/')[0]==='Образы')===look)))
+scopeList=categories.filter(c=>browsable(c)&&(fieldName!=='parent'||canBranch(c))&&!(exclude&&(c.id===exclude||pathFor(c.id).startsWith(pathFor(exclude)+'/')))&&(look==null||((pathFor(c.id).split('/')[0]==='Образы')===look)))
 expanded=new Set()
 for(let c=cat(id);c?.parent_id&&!expanded.has(c.parent_id);c=cat(c.parent_id))expanded.add(c.parent_id)
 return '<div class="picker"><b>'+(fieldName==='parent'?'Внутри раздела':'Основная категория')+'</b><input type="hidden" name="'+fieldName+'" id="selection" value="'+h(original)+'"><button type="button" class="node currentPath" id="trigger" aria-expanded="false" onclick="togglePicker()"><span>'+h(displayPath(id)||'Выбери категорию')+'</span><i></i></button><div id="branches" hidden><input type="search" id="findBranch" placeholder="Поиск по категориям" autocomplete="off" oninput="event.stopPropagation();drawPicker()" onkeydown="if(event.key===\'Enter\')event.preventDefault()"><div id="levels"></div></div></div>'
@@ -1485,7 +1494,7 @@ let target=managing?$('entries'):$('levels')
 const matches=c=>term.split(/\s+/).every(t=>displayPath(c.id).toLowerCase().replace(/ё/g,'е').includes(t))
 function level(parent){
 return scopeList.filter(c=>term?matches(c):c.parent_id===parent).map(c=>{
-let kids=!term&&scopeList.some(x=>x.parent_id===c.id),opened=expanded.has(c.id),sel=!managing&&$('selection').value===c.id
+let kids=!term&&scopeList.some(x=>x.parent_id===c.id),opened=expanded.has(c.id),sel=!managing&&flatRoot($('selection').value)===c.id
 if(managing)return managementRow(c,kids,opened,term,level)
 let row='<button type="button" class="node '+(sel?'chosen':'')+'" data-id="'+c.id+'" '+(kids?'aria-expanded="'+opened+'"':'')+' onclick="'+(kids?'expandBranch':'chooseBranch')+'(this.dataset.id)"><span>'+h(term?displayPath(c.id):c.name)+'</span>'+(sel?'<small>✓</small>':'')+(kids?'<i></i>':'')+'</button>'
 if(kids&&opened)row+='<div class="children"><button type="button" class="pickParent" data-id="'+c.id+'" onclick="chooseBranch(this.dataset.id)">'+'Выбрать этот раздел'+'</button>'+level(c.id)+'</div>'
@@ -1505,7 +1514,7 @@ const label=h(term?displayPath(c.id):c.name)
 const attr=' type="button" data-id="'+c.id+'" '
 const title=kids?'<button'+attr+'class="node" aria-expanded="'+opened+'" onclick="expandBranch(this.dataset.id)"><i></i><span>'+label+'</span></button>':'<span class="leaf">'+label+'</span>'
 const action=(caption,path,fn)=>'<button'+attr+'class="treeAction" title="'+caption+'" aria-label="'+caption+' · '+h(displayPath(c.id))+'" onclick="'+fn+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg></button>'
-return '<div class="manageRow" id="row-'+c.id+'">'+title+action('Изменить','M4 16 16.8 3.2a2.1 2.1 0 0 1 3 3L7 19l-4 1z M14.5 5.5l4 4','editCategory(this.dataset.id)')+(pathFor(c.id).split('/')[0]==='Одежда'?action('Добавить подкатегорию','M5 12h14M12 5v14','editCategory(null,this.dataset.id)'):'')+'</div>'+(kids&&opened?'<div class="children">'+level(c.id)+'</div>':'')
+return '<div class="manageRow" id="row-'+c.id+'">'+title+action('Изменить','M4 16 16.8 3.2a2.1 2.1 0 0 1 3 3L7 19l-4 1z M14.5 5.5l4 4','editCategory(this.dataset.id)')+(canBranch(c)?action('Добавить подкатегорию','M5 12h14M12 5v14','editCategory(null,this.dataset.id)'):'')+'</div>'+(kids&&opened?'<div class="children">'+level(c.id)+'</div>':'')
 }
 function manageTree(){
 scopeList=categories.filter(browsable);managing=true
@@ -1711,7 +1720,7 @@ if(custom)input.focus();else head.focus({preventScroll:true})
 }
 
 function extraPicker(x){if(!scopeList.length)return '';
- const ids=new Set(extraIds(x))
+ const ids=new Set(extraIds(x).map(flatRoot))
  function level(parent,seen=new Set()){
   return scopeList.filter(c=>c.parent_id===parent&&!seen.has(c.id)).map(c=>{
    const kids=level(c.id,new Set([...seen,c.id]))
@@ -1725,7 +1734,7 @@ function syncExtras(){
  if(!$('extraList'))return
  const selected=[]
  for(const el of $('editor').querySelectorAll('[name=extraCat]')){
-  el.disabled=el.value===$('selection').value
+  el.disabled=el.value===flatRoot($('selection').value)
   if(el.disabled)el.checked=false
   el.closest('label').hidden=el.disabled
   if(el.checked)selected.push(el.value)
@@ -1738,7 +1747,15 @@ function syncExtras(){
   $('extraList').append(btn)
  }
 }
-function entryTags(x,f){return [...new Set([...publicationTags(x),...plainTags(x.tags),...(x.tags||[]).filter(t=>t.startsWith(extraPrefix)&&flatRoot(t.slice(extraPrefix.length))!==t.slice(extraPrefix.length)),...f.getAll('collection'),...f.getAll('extraCat').filter(id=>id!==f.get('category_id')&&cat(id)).map(id=>extraPrefix+id)])]}
+function entryTags(x,f){
+ const old=extraIds(x)
+ const selected=f.getAll('extraCat').filter(id=>id!==flatRoot(f.get('category_id'))&&cat(id))
+ const keep=selected.flatMap(id=>{
+  const matches=old.filter(prev=>flatRoot(prev)===id)
+  return matches.length?matches:[id]
+ })
+ return [...new Set([...publicationTags(x),...plainTags(x.tags),...f.getAll('collection'),...keep.map(id=>extraPrefix+id)])]
+}
 function edit(id,look=false){
 let x=real.find(a=>a.id===id)||{};editing=x;look=x.is_outfit??look
 showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+galleryField('gallery')+picker('category_id',x.category_id,null,look)+extraPicker(x)+textFields(x)+'<details class="attributes"><summary>Дополнительно <small>· необязательно</small></summary><p class="small">Выбери нужные параметры. Остальные можно пропустить.</p><div class="attrGroup">'+attrPicker('style','Стиль',x.style)+attrPicker('season','Сезон',x.season)+attrPicker('era','Эпоха',x.era)+attrPicker('country','Страна',x.country)+'</div></details>'+'<fieldset><legend>Коллекции</legend>'+groupFields(x)+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><p>Детали будут открываться внутри образа. В выбранных разделах появится обложка образа.</p><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true;document.getElementById(&quot;components&quot;).lastElementChild.scrollIntoView({block:&quot;start&quot;})">Добавить деталь</button>':'')+actions(id,false)+'</form>')
@@ -1776,7 +1793,11 @@ if(el.cut)pf.set('piece',el.cut)
 let image_url=(await upload(pf,'piece'))[0]||null
 if(publish&&!image_url)throw Error('Добавь фото каждой детали или сохрани черновик.')
 partsData.push({...textRow(pf),description:el.originalPart.description??'',novelai_tags:el.originalPart.novelai_tags??'',part_type:pf.get('part_type'),image_url,sort_order:partOrder(partsData.length,el.pin)})
-if(pf.get('part_type')==='Одежда'&&el.branchId)m.tags.push(pieceTag+(partsData.length-1)+':'+el.branchId)
+if(pf.get('part_type')==='Одежда'&&el.branchId){
+ const prefix=pieceTag+x.outfit_parts?.indexOf(el.originalPart)+':'
+ const prev=x.tags?.find(t=>t.startsWith(prefix))?.slice(prefix.length)
+ m.tags.push(pieceTag+(partsData.length-1)+':'+(flatRoot(prev)===el.branchId?prev:el.branchId))
+}
 }
 if(publish&&look&&!partsData.length)throw Error('Добавь хотя бы одну деталь образа.')
 let id=x.id||crypto.randomUUID();note('Сохранение…')
@@ -1920,7 +1941,7 @@ function wordRoot(word){
 function indexArchive(){
  lookup=rows.map((r,i)=>{
   const title=normalizeQuery(r.title)
-  const text=normalizeQuery([title,...allPaths[i],r.prompt,r.description,r.novelai_tags,r.style,r.season,r.country,r.era,...(r.colors||[]),...plainTags(r.tags),...data[i][8].map(n=>sets[n]),...(r.outfit_parts||[]).flatMap(p=>[p.title,p.part_type,p.prompt,p.description,p.novelai_tags])].join(' '))
+  const text=normalizeQuery([title,...allPaths[i],...[r.category_id,...extraIds(r)].map(pathFor),r.prompt,r.description,r.novelai_tags,r.style,r.season,r.country,r.era,...(r.colors||[]),...plainTags(r.tags),...data[i][8].map(n=>sets[n]),...(r.outfit_parts||[]).flatMap(p=>[p.title,p.part_type,p.prompt,p.description,p.novelai_tags])].join(' '))
   return {i,title,text,roots:new Set(text.split(' ').map(wordRoot)),names:new Set(title.split(' ').map(wordRoot))}
  })
 }
