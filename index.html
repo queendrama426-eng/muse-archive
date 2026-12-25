@@ -629,6 +629,18 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 #zoom .close{z-index:4}
 #zoom .photoPager{margin:4px auto 0}
 #zoom:has(.photoPager) .uploaded{max-height:calc(89dvh - 72px)}
+#vault{display:grid;min-width:0;gap:14px;padding:8px 0 24px;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+#vault>.chip{justify-self:start}
+#vault .vbox{padding:18px;border:1px solid #e8c1da42;border-radius:20px;background:linear-gradient(130deg,#3923334d,#16101e50);display:flex;align-items:flex-start;flex-direction:column;gap:14px}
+#vault h3{margin:0;font:400 27px/1.1 var(--type)}
+#vault p,#vault li,.vaultDue{margin:0;color:#dccfd7;font:14px/1.5 system-ui}
+#vault .vbox>*{max-width:100%;min-width:0;box-sizing:border-box}
+#vault input[type=file]{width:100%;font-size:14px}
+#vault a{text-decoration:none;display:inline-block}
+#vault summary{cursor:pointer;color:#f1d0e4}
+#vault label{display:block;font:15px/1.55 system-ui}
+#vault button:disabled{opacity:.55}
+.vaultDue{border:1px solid #dcb4ca55;background:#48243955;border-radius:14px;padding:10px 12px;width:100%;margin:12px auto;text-align:left}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -772,7 +784,7 @@ function authorCard(c){
 function authorDashboard(message=''){
  pageKind='notes';editing=null
  const list=credits.filter(c=>c.kind===2)
- showPanel('Управление архивом','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(&quot;cats&quot;)">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip chosen">Заметки</button><button class="reset" onclick="logout()">Выйти</button></div><section class="creditAdmin"><h3>Заметки от автора</h3><button class="pill" onclick="editAuthor()">Добавить заметку</button><div class="creditGrid">'+list.map((c,i)=>'<button class="creditCard" onclick="editAuthor('+i+')"><span class="creditCopy"><b>'+h(c.name)+'</b><small>'+(c.hidden?'Скрыта':'На сайте')+'</small><span>'+h(c.text.slice(0,90))+'</span></span><span>›</span></button>').join('')+'</div></section>')
+ showPanel('Управление архивом','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(&quot;cats&quot;)">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip chosen">Заметки</button><button class="chip" onclick="vault.open()">Резервные копии</button><button class="reset" onclick="logout()">Выйти</button></div><section class="creditAdmin"><h3>Заметки от автора</h3><button class="pill" onclick="editAuthor()">Добавить заметку</button><div class="creditGrid">'+list.map((c,i)=>'<button class="creditCard" onclick="editAuthor('+i+')"><span class="creditCopy"><b>'+h(c.name)+'</b><small>'+(c.hidden?'Скрыта':'На сайте')+'</small><span>'+h(c.text.slice(0,90))+'</span></span><span>›</span></button>').join('')+'</div></section>')
  note(message||'Заметки появятся на главной перед благодарностями.')
 }
 function editAuthor(i=-1){
@@ -803,7 +815,7 @@ function editAuthor(i=-1){
 }
 function creditDashboard(message=''){
   pageKind='credits';editing=null
-  const tools='<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(&quot;cats&quot;)">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip chosen">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="reset" onclick="logout()">Выйти</button></div>'
+  const tools='<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(&quot;cats&quot;)">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip chosen">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="chip" onclick="vault.open()">Резервные копии</button><button class="reset" onclick="logout()">Выйти</button></div>'
   showPanel('Управление архивом',tools+creditKinds.map((name,k)=>'<section class="creditAdmin"><h3>'+name+'</h3><button class="pill" onclick="editCredit('+k+')">'+(k?'Добавить ссылку':'Добавить благодарность')+'</button><div class="creditGrid">'+credits.filter(c=>c.kind===k).map((c,i)=>creditCard(c,i)).join('')+'</div></section>').join(''))
   note(message||'Карточки появятся внизу главной. Нажми на карточку, чтобы изменить её.')
 }
@@ -872,7 +884,7 @@ function groupDashboard(message=''){
   if(localImage){URL.revokeObjectURL(localImage);localImage=''}
   pageKind='groups';editing=null
   const list=groupsList.map((g,i)=>'<div class="groupRow"><button class="groupLink" onclick="editGroup('+i+')">'+setCover(i)+'<span><b>'+h(g.title)+'</b><small>'+(g.home?'На главной':'Только в коллекциях')+' · '+real.filter(x=>x.tags?.includes(g.tag)).length+' мат.</small></span></button><button class="groupArt" onclick="groupPicture('+i+')">Обложка</button></div>').join('')
-  showPanel('Управление архивом','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(&quot;cats&quot;)">Категории</button><button class="chip chosen">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="reset" onclick="logout()">Выйти</button></div><button class="pill" onclick="editGroup()">Создать коллекцию</button><p class="small">Нажми на название, чтобы изменить подборку. Отметить одну или несколько коллекций можно в карточке материала.</p>'+list)
+  showPanel('Управление архивом','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(&quot;cats&quot;)">Категории</button><button class="chip chosen">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="chip" onclick="vault.open()">Резервные копии</button><button class="reset" onclick="logout()">Выйти</button></div><button class="pill" onclick="editGroup()">Создать коллекцию</button><p class="small">Нажми на название, чтобы изменить подборку. Отметить одну или несколько коллекций можно в карточке материала.</p>'+list)
   note(message||'Коллекций: '+groupsList.length)
 }
 function groupPicture(i){
@@ -1378,7 +1390,7 @@ $('login').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);task(asy
 if(!db)throw Error('Проверь интернет и обнови страницу.')
 let result=await checked(db.auth.signInWithPassword({email:f.get('email').trim(),password:f.get('password')}))
 if(result.user.id!==OWNER){await db.auth.signOut({scope:'local'});throw Error('У этой учётной записи нет доступа.')}
-await loadAll();admin=true;dashboard()
+admin=true;try{await loadAll();dashboard()}catch(e){showPanel('Управление архивом','<button class="pill" onclick="vault.open()">Резервные копии</button><button class="chip" onclick="logout()">Выйти</button>');note(e.message)}
 })}}
 async function logout(){try{await checked(db.auth.signOut({scope:'local'}));location.reload()}catch(e){note('Выход не подтверждён. '+e.message)}}
 const hiddenMark='muse:state:hidden'
@@ -1458,12 +1470,327 @@ function changeUnpublished(){
  })
 }
 
+const vault=(()=>{
+ const tables=['categories','materials','material_images','outfit_parts']
+ const parent={material_images:'material_id',outfit_parts:'outfit_id'}
+ const MB=1024**2,limit=48*MB,enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true})
+ const key='muse.archive.full.v1'
+ const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
+ const validPath=/^(archive|design)\/[a-z0-9_-]+\.(jpg|jpeg|png|gif|webp)$/i
+ const check=(v,m='Копия повреждена или имеет другой формат.')=>{if(!v)throw Error(m)}
+ const when=d=>new Date(d).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})
+ const json=o=>JSON.stringify(o)
+ const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('')
+ const same=(a,b)=>Object.keys({...a,...b}).every(k=>k==='updated_at'||json(a[k])===json(b[k]))
+ const failed='Войди в управление как владелица сайта.'
+ async function owner(){check(admin&&db,failed);check((await checked(db.auth.getUser()))?.user?.id===OWNER,failed)}
+ function paths(data){return [...new Set([data.categories,data.material_images,data.outfit_parts].flatMap(list=>list.map(x=>x.image_url)).filter(Boolean))].sort()}
+ function checkData(d){
+  const ids={}
+  for(const t of tables){
+   check(Array.isArray(d[t]));const seen=ids[t]=new Set()
+   for(const r of d[t]){
+    check(r&&uuid.test(r.id)&&!seen.has(r.id)&&Object.keys(r).every(k=>/^[a-z][a-z0-9_]*$/.test(k)&&k!=='constructor'))
+    seen.add(r.id)
+    if(parent[t])check(ids.materials.has(r[parent[t]]))
+    if(t==='materials'){
+     check(typeof r.title==='string'&&typeof r.published==='boolean'&&(!r.category_id||ids.categories.has(r.category_id)))
+     check(r.tags==null||Array.isArray(r.tags)&&r.tags.every(v=>typeof v==='string'))
+     if(r.id===DESIGN&&r.description){
+      const cfg=JSON.parse(r.description)
+      check(cfg.v===1&&Array.isArray(cfg.items)&&Array.isArray(cfg.retired)&&cfg.items.every(g=>typeof g.title==='string'&&uuid.test(g.id)))
+      check((cfg.credits||[]).every(c=>[0,1,2].includes(c.kind)&&typeof c.name==='string'))
+     }
+    }
+    if(t==='categories')check(typeof r.name==='string')
+    if(r.image_url)check(validPath.test(r.image_url),'Неподдерживаемый путь к фото. Проверь данные в архиве.')
+   }
+  }
+  ordered(d.categories)
+  return d
+ }
+ function ordered(list){
+  const byId=new Map(list.map(r=>[r.id,r])),out=[],seen=new Set(),pending=new Set()
+  function visit(r){
+   check(r&&!pending.has(r.id),'Проверь связи категорий в копии.')
+   if(seen.has(r.id))return
+   pending.add(r.id);if(r.parent_id)visit(byId.get(r.parent_id))
+   pending.delete(r.id);out.push(r);seen.add(r.id)
+  }
+  list.forEach(visit);return out
+ }
+ async function snapshot(){
+  await owner()
+  const data={}
+  for(const t of tables){
+   const rows=data[t]=[]
+   for(;;){
+    const res=await db.from(t).select('*',{count:'exact'}).order('id').range(rows.length,rows.length+249)
+    if(res.error)throw res.error
+    rows.push(...res.data)
+    if(rows.length===res.count||res.count==null&&res.data.length<250)break
+    check(res.data.length&&rows.length<res.count,'Список изменился. Начни заново.')
+   }
+  }
+  return checkData(data)
+ }
+ const crcTable=Array.from({length:256},(_,x)=>{for(let i=0;i<8;i++)x=x&1?0xedb88320^(x>>>1):x>>>1;return x})
+ function crc(bytes){let n=-1;for(const b of bytes)n=crcTable[(n^b)&255]^(n>>>8);return (n^-1)>>>0}
+ // Standard uncompressed ZIP. Parse only the stored files written here.
+ function zip(entries){
+  let offset=0,dirSize=0;const local=[],dir=[]
+  for(const [name,bytes] of entries){
+   const n=enc.encode(name),a=new DataView(new ArrayBuffer(30)),b=new DataView(new ArrayBuffer(46))
+   a.setUint32(0,0x04034b50,true);a.setUint16(4,20,true);a.setUint16(6,2048,true)
+   a.setUint16(12,33,true);a.setUint32(14,crc(bytes),true)
+   a.setUint32(18,bytes.length,true);a.setUint32(22,bytes.length,true);a.setUint16(26,n.length,true)
+   b.setUint32(0,0x02014b50,true);b.setUint16(4,20,true);new Uint8Array(b.buffer,6,26).set(new Uint8Array(a.buffer,4,26))
+   b.setUint32(42,offset,true);local.push(a,n,bytes);dir.push(b,n)
+   offset+=30+n.length+bytes.length;dirSize+=46+n.length
+  }
+  const end=new DataView(new ArrayBuffer(22))
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true)
+  end.setUint32(12,dirSize,true);end.setUint32(16,offset,true)
+  return new Blob([...local,...dir,end],{type:'application/zip'})
+ }
+ async function readZip(file){
+  check(file.size>=22&&file.size<100*MB)
+  const buf=await file.arrayBuffer(),v=new DataView(buf),u=i=>v.getUint16(i,true),w=i=>v.getUint32(i,true)
+  const end=file.size-22,stop=w(end+16),map=new Map()
+  check(w(end)===0x06054b50&&stop+w(end+12)===end)
+  let p=0
+  while(p<stop){
+   check(w(p)===0x04034b50&&u(p+8)===0&&w(p+18)===w(p+22))
+   const name=dec.decode(new Uint8Array(buf,p+30,u(p+26))),from=p+30+u(p+26)+u(p+28),to=from+w(p+18)
+   check(!map.has(name)&&to<=stop&&(name==='muse.json'||validPath.test(name)))
+   check(crc(new Uint8Array(buf,from,to-from))===w(p+14))
+   map.set(name,file.slice(from,to));p=to
+  }
+  check(map.size===u(end+10)&&map.has('muse.json'))
+  const meta=JSON.parse(await map.get('muse.json').text());map.delete('muse.json')
+  return {meta,map}
+ }
+ function counts(d){
+  const items=d.materials.filter(m=>m.id!==DESIGN)
+  return 'Карточек — '+items.length+' · Из них неопубликованных — '+items.filter(m=>!m.published).length+' · Категорий — '+d.categories.length+' · Файлов — '+paths(d).length
+ }
+ function reminder(){
+  let last=0
+  try{last=Number(localStorage.getItem(key))||0}catch{}
+  return {due:Date.now()-last>=7*86400000,text:last?'Последняя полная копия, отмеченная на этом устройстве, — '+when(last):'Полная копия на этом устройстве пока не отмечена.'}
+ }
+ let link=null
+ function clear(){if(link){URL.revokeObjectURL(link);link=null}}
+ panel.addEventListener('close',clear)
+ function run(fn){
+  if(busy)return
+  dirty=false
+  task(async()=>{try{await fn()}catch(err){note('Не завершено. '+err.message)}})
+ }
+ function open(){
+  if(!admin||busy)return
+  clear();pageKind='backup';editing=null
+  showPanel('Резервные копии','<div id="vault"><button class="chip" onclick="dashboard()">‹ Управление</button><div class="vbox"><h3>Сохранить архив</h3><p>'+reminder().text+'</p><button class="pill" id="vFull">Полная копия · ZIP</button><p>Все карточки, черновики, категории, коллекции, оформление и связанные фото и GIF. Большие копии скачиваются по частям примерно по 48 МБ.</p><button class="chip" id="vData">Только данные · JSON</button><p>Без файлов изображений. Для восстановления понадобятся фото в этом же хранилище.</p></div><div class="vbox"><h3>Восстановить</h3><p>Выбери свой JSON или все ZIP-части одной копии. Сначала покажем, что изменится.</p><input type="file" id="vFiles" multiple accept=".zip,.json" aria-label="Файлы резервной копии"><button class="chip" id="vCheck">Проверить копию</button></div><p>Храни копию в личной папке. В ней есть скрытые материалы. Код сайта, доступы, избранное браузера и файлы без привязки к записям сюда не входят.</p></div>')
+  $('vFull').onclick=()=>run(()=>prepare(true))
+  $('vData').onclick=()=>run(()=>prepare(false))
+  $('vFiles').onchange=()=>{dirty=false}
+  $('vCheck').onclick=()=>run(()=>inspect(Array.from($('vFiles').files)))
+ }
+ function view(html){
+  clear();showPanel('Резервные копии','<div id="vault"><button type="button" class="chip" onclick="vault.open()">‹ К копиям</button>'+html+'</div>')
+ }
+ async function pack(payload){
+  const text=json(payload)
+  return enc.encode(json({payload,checksum:await hash(enc.encode(text))}))
+ }
+ async function prepare(full){
+  note('Собираю записи…')
+  const data=await snapshot(),files=paths(data)
+  check(data.categories.length,'Категории недоступны. Проверь вход.')
+  const base={app:'Muse Archive',version:1,project:URL_DB,id:crypto.randomUUID(),date:new Date().toISOString(),full,data}
+  const name='Muse-'+base.date.slice(0,16).replace(/:/g,'-')+'-'+base.id.slice(0,6)
+  async function part(first,num){
+   await owner()
+   let pos=first,size=0;const entries=[]
+   if(full)while(pos<files.length&&size<limit&&entries.length<2000){
+    const path=files[pos]
+    note('Часть '+num+' · Файл '+(pos+1)+' из '+files.length)
+    let b
+    try{b=await checked(bucket().download(path))}catch(e){throw Error('Фото '+path+' не скачалось. '+e.message+' Можно сохранить JSON отдельно.')}
+    check(b?.size&&b.size<=20*MB,'Не удалось сохранить '+path)
+    const bytes=new Uint8Array(await b.arrayBuffer())
+    entries.push([path,bytes]);size+=bytes.length;pos++
+   }
+   const last=pos===files.length||!full
+   if(full&&last){
+    note('Проверяю, что записи не изменились…')
+    check(json(await snapshot())===json(data),'Сайт изменился во время скачивания. Начни новую копию.')
+   }
+   const bytes=await pack({...base,part:num,last})
+   check(bytes.length<30*MB,'Слишком большой объём текстовых данных.')
+   const blob=full?zip([['muse.json',bytes],...entries]):new Blob([bytes],{type:'application/json'})
+   view('<div class="vbox"><h3>'+(full?'Полная копия · Часть '+num:'Только данные')+'</h3><p>'+counts(data)+'</p><p>'+(full?'В этой части файлов — '+entries.length+'. '+(last?'Это последняя часть.':'Сохрани её перед переходом к следующей.'):'Фотографии не включены.')+'</p><a id="vLink" class="pill">Скачать '+(full?'ZIP':'JSON')+' · '+(blob.size/MB).toFixed(1)+' МБ</a><p>Дождись завершения загрузки в браузере.</p><button class="chip" id="vNext" disabled>'+(last?(full?'Все части сохранены':'Готово'):'Подготовить следующую часть')+'</button></div>')
+   const a=$('vLink');link=URL.createObjectURL(blob);a.href=link;a.download=name+(full?'-'+num+(last?'-end':'')+'.zip':'.json')
+   a.onclick=()=>{$('vNext').disabled=false}
+   $('vNext').onclick=()=>{
+    if(!last)return run(()=>part(pos,num+1))
+    if(full)try{localStorage.setItem(key,String(Date.parse(base.date)))}catch{}
+    open();note('Копия подготовлена. Проверь файлы в загрузках.')
+   }
+  }
+  await part(0,1)
+ }
+ async function unpack(files){
+  check(files.length,'Сначала выбери файлы копии.')
+  const media=new Map(),parts=new Set()
+  let info,stamp,total=0
+  for(const [index,file] of files.entries()){
+   note('Проверяю файл '+(index+1)+' из '+files.length)
+   const full=/\.zip$/i.test(file.name)
+   check(full||files.length===1&&file.size<30*MB,'Выбери один JSON или все ZIP-части.')
+   const {meta,map}=full?await readZip(file):{meta:JSON.parse(await file.text()),map:new Map()}
+   const a=meta.payload
+   check(a?.app==='Muse Archive'&&a.version===1&&a.full===full&&a.project===URL_DB&&uuid.test(a.id)&&Number.isInteger(a.part)&&a.part>0,'Нужна копия из этого проекта Muse Archive.')
+   check(await hash(enc.encode(json(a)))===meta.checksum,'Данные копии были изменены.')
+   const sign=await hash(enc.encode(json(a.data)))
+   if(!info){info=a;stamp=sign;checkData(a.data)}
+   check(stamp===sign&&a.id===info.id&&!parts.has(a.part),'Выбери части одной копии без повторов.')
+   parts.add(a.part)
+   if(a.last){check(!total);total=a.part}
+   for(const [path,b] of map){
+    check(!media.has(path)&&b.size&&b.size<=20*MB)
+    const head=new Uint8Array(await b.slice(0,12).arrayBuffer())
+    const ext=path.split('.').pop().toLowerCase()
+    const mime={jpg:'jpeg',jpeg:'jpeg',png:'png',webp:'webp',gif:'gif'}[ext]
+    const sig=String.fromCharCode(...head)
+    check(mime==='jpeg'?head[0]===255&&head[1]===216:mime==='png'?head[0]===137&&sig.slice(1,4)==='PNG':mime==='gif'?sig.startsWith('GIF8'):sig.startsWith('RIFF')&&sig.slice(8)==='WEBP','Неверный формат изображения в копии.')
+    media.set(path,b.slice(0,b.size,'image/'+mime))
+   }
+  }
+  check(total===files.length&&Math.max(...parts)===total,'Не хватает частей ZIP. Выбери все части, включая последнюю с пометкой end.')
+  const expected=paths(info.data)
+  if(info.full)check(media.size===expected.length&&expected.every(p=>media.has(p)),'В копии не хватает фотографий.')
+  return {info,media}
+ }
+ function plan(data,current){
+  const before={},changed=new Set(),newIDs=new Set(),skip={},replace={}
+  for(const t of tables){
+   before[t]=new Map(current[t].map(x=>[x.id,x]))
+   for(const r of data[t]){
+    const existing=before[t].get(r.id)
+    if(parent[t]&&existing)check(r[parent[t]]===existing[parent[t]],'Конфликт привязки фотографии или детали.')
+    if(!existing||!same(r,existing)){
+     if(parent[t])changed.add(r[parent[t]])
+     else (existing?changed:newIDs).add(r.id)
+    }
+   }
+  }
+  const obsolete={}
+  for(const t of Object.keys(parent)){
+   const existing=new Set(data[t].map(r=>r.id)),ids=new Set(data.materials.map(r=>r.id))
+   obsolete[t]=current[t].filter(r=>ids.has(r[parent[t]])&&!existing.has(r.id))
+   obsolete[t].forEach(r=>changed.add(r[parent[t]]))
+  }
+  for(const id of newIDs)changed.delete(id)
+  for(const t of tables){
+   replace[t]=data[t].filter(r=>!same(r,before[t].get(r.id)||{}))
+   skip[t]=replace[t].filter(r=>newIDs.has(parent[t]?r[parent[t]]:r.id))
+  }
+  const titles=list=>[...data.categories,...data.materials].filter(r=>list.has(r.id)).map(r=>r.id===DESIGN?'Оформление, коллекции и заметки':r.title||r.name)
+  return {before,skip,replace,obsolete,add:titles(newIDs),diff:titles(changed)}
+ }
+ async function inspect(files){
+  await owner()
+  const {info,media}=await unpack(files)
+  check(info.data.categories.length,'В копии нет категорий.')
+  note('Сверяю с сайтом…')
+  const current=await snapshot(),p=plan(info.data,current)
+  const list=(title,arr)=>'<details><summary>'+title+' · '+arr.length+'</summary><ul>'+arr.map(v=>'<li>'+h(v)+'</li>').join('')+'</ul></details>'
+  const old=Object.values(p.obsolete).flat().length
+  view('<div class="vbox"><h3>Проверка копии</h3><p>'+when(info.date)+' · '+(info.full?'ZIP с фото':'JSON без фото')+'</p><p>'+counts(info.data)+'</p>'+list('Добавятся категории и карточки',p.add)+list('Отличаются от текущих',p.diff)+'<p>Проверю наличие связанных фото. '+(info.full?'Недостающие загружу. Существующие файлы не заменю.':'Если фото отсутствует, потребуется полная копия.')+'</p>'+(p.diff.length?'<label><input id="vReplace" type="checkbox"> Заменить отличающиеся записи версиями из копии</label><p>При замене обновятся и статусы публикации. Связей с фото и деталями, которые будут убраны из этих записей, — '+old+'. Сами файлы останутся. Перед заменой сохрани текущий архив.</p>':'')+'<p>Другие карточки останутся на сайте. Используй только собственные копии.</p><button class="pill" id="vGo">Восстановить</button></div>')
+  $('vGo').onclick=()=>{
+   const replace=!!$('vReplace')?.checked
+   if(!confirm('Добавить записей и категорий — '+p.add.length+'. '+(replace?'Заменить отличающиеся — '+p.diff.length+'.':'Существующие записи пропустить.')+' Проверить изображения и продолжить?'))return
+   run(async()=>{
+    const now=await snapshot()
+    check(json(now)===json(current),'Сайт изменился. Проверь копию заново.')
+    const next=replace?p.replace:p.skip
+    const todo=paths(info.data)
+    let added=0,steps=0
+    try{
+     for(const [i,path] of todo.entries()){
+      note('Сверяю фото '+(i+1)+' из '+todo.length)
+      const res=await bucket().download(path)
+      if(!res.error){
+       if(media.has(path)){
+        const b=media.get(path)
+        check(res.data.size===b.size&&await hash(await res.data.arrayBuffer())===await hash(await b.arrayBuffer()),'Содержимое фото отличается. Файл не перезаписан — '+path)
+       }
+       continue
+      }
+      check(!res.error.status||[400,404].includes(Number(res.error.status)),'Не удалось проверить фото. '+res.error.message)
+      check(media.has(path),'Для '+path+' нужна полная копия или доступ к хранилищу.')
+      const b=media.get(path)
+      await checked(bucket().upload(path,b,{contentType:b.type,upsert:false}))
+      added++
+     }
+     await owner()
+     const write=async(t,r)=>{
+      note('Восстанавливаю записи… '+(steps+1))
+      const prev=p.before[t].get(r.id),payload={...r}
+      delete payload.updated_at
+      let q
+      if(!prev)q=db.from(t).insert(payload)
+      else{
+       delete payload.id;delete payload.created_at
+       q=db.from(t).update(payload).eq('id',r.id)
+       if(prev.updated_at)q=q.eq('updated_at',prev.updated_at)
+      }
+      await checked(q.select('id').single());steps++
+     }
+     const cats=new Set(next.categories.map(c=>c.id))
+     for(const c of ordered(info.data.categories))if(cats.has(c.id))await write('categories',c)
+     const publish=[]
+     for(const m of next.materials){
+      if(!p.before.materials.has(m.id)&&m.published){await write('materials',{...m,published:false});publish.push(m.id)}
+     }
+     for(const m of next.materials)if(!p.before.materials.has(m.id)&&!m.published)await write('materials',m)
+     for(const t of Object.keys(parent))for(const r of next[t])await write(t,r)
+     for(const m of next.materials)if(p.before.materials.has(m.id))await write('materials',m)
+     if(replace)for(const t of Object.keys(parent))for(const r of p.obsolete[t]){
+      await checked(db.from(t).delete().eq('id',r.id).eq(parent[t],r[parent[t]]).select('id').single());steps++
+     }
+     for(const id of publish)await checked(db.from('materials').update({published:true}).eq('id',id).select('id').single())
+     const after=await snapshot()
+     for(const t of tables){
+      const restored=new Map(after[t].map(x=>[x.id,x]))
+      for(const row of next[t]){
+       const saved=restored.get(row.id)
+       check(saved&&Object.keys(row).every(k=>k==='updated_at'||k==='created_at'||json(saved[k])===json(row[k])),'Не все записи удалось подтвердить.')
+      }
+     }
+     await loadAll()
+     view('<div class="vbox"><h3>Проверка завершена</h3><p>Добавлено карточек и категорий — '+p.add.length+'. Заменено — '+(replace?p.diff.length:0)+'. Возвращено фото — '+added+'.</p><button class="pill" onclick="dashboard()">К материалам</button></div>')
+    }catch(e){
+     try{await loadAll()}catch{}
+     $('vGo').disabled=true
+     throw Error((steps||added?'Часть данных уже сохранена. ':'')+'Проверь копию заново. '+e.message)
+    }
+   })
+  }
+ }
+ return {open,reminder}
+})()
+
 function dashboard(k='materials',message=''){
 pageKind=k;editing=null
 const isCat=k==='cats'
-showPanel('Управление архивом','<div class="tools"><button class="chip '+(!isCat?'chosen':'')+'" onclick="dashboard()">Материалы</button><button class="chip '+(isCat?'chosen':'')+'" onclick="dashboard(\'cats\')">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="reset" onclick="logout()">Выйти</button></div><div class="tools">'+(isCat?'<button class="pill" onclick="editCategory()">Добавить категорию</button>':'<button class="pill" onclick="edit()">Добавить материал</button><button class="glass" onclick="edit(null,true)">Создать образ</button>')+'</div>'+(isCat?'<input type="search" placeholder="Поиск по названию"><div id="entries"></div>':'<div id="desk"></div>'))
+showPanel('Управление архивом','<div class="tools"><button class="chip '+(!isCat?'chosen':'')+'" onclick="dashboard()">Материалы</button><button class="chip '+(isCat?'chosen':'')+'" onclick="dashboard(\'cats\')">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip" onclick="styleMenu()">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="chip" onclick="vault.open()">Резервные копии</button><button class="reset" onclick="logout()">Выйти</button></div><div class="tools">'+(isCat?'<button class="pill" onclick="editCategory()">Добавить категорию</button>':'<button class="pill" onclick="edit()">Добавить материал</button><button class="glass" onclick="edit(null,true)">Создать образ</button>')+'</div>'+(isCat?'<input type="search" placeholder="Поиск по названию"><div id="entries"></div>':'<div id="desk"></div>'))
 note(message)
-if(isCat)manageTree();else mountDesk()
+if(isCat)manageTree();else{
+ mountDesk()
+ if(vault.reminder().due)$('desk').insertAdjacentHTML('beforebegin','<button class="vaultDue" onclick="vault.open()">♡ Пора сохранить копию архива →</button>')
+}
 }
 function field(name,title,v='',type='text'){return '<label>'+title+(type==='area'?'<textarea name="'+name+'" rows="3">'+h(v)+'</textarea>':'<input name="'+name+'" value="'+h(v)+'" '+(type==='required'?'required':'')+'>')+'</label>'}
 function photoField(name,title,old=[],multi=false){return '<fieldset class="files"><legend>'+title+'</legend><div class="mini">'+old.filter(Boolean).map(k=>'<label>'+photo(k)+'<span><input type="checkbox" value="'+h(k)+'" name="keep_'+name+'" checked> Оставить</span></label>').join('')+'</div><input type="file" name="'+name+'" accept="image/jpeg,image/png,image/webp,image/gif" '+(multi?'multiple':'')+' onchange="previews(this)"><div class="mini"></div></fieldset>'}
@@ -1871,7 +2198,7 @@ let list=(from,to)=>'<div class="swatches">'+slots.slice(from,to).map((s,i)=>{
 let n=from+i,path=s.category?s.category.image_url:s.group?groupPath(s.group):configImage(s.n)
 let thumb=path?framed(path,s.label):n<2?'<span class="defaultArt d'+n+'"></span>':s.group?setCover(s.index):cover(n-2-sets.length)
 return '<button class="swatch" onclick="designEdit('+n+')">'+thumb+'<span>'+h(n===1?'Нижний баннер · Избранное':s.label)+'</span></button>'}).join('')+'</div>'
-showPanel('Оформление','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(\'cats\')">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip chosen">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="reset" onclick="logout()">Выйти</button></div><h3>Баннеры</h3>'+list(0,2)+'<h3>Основные категории</h3>'+list(2+sets.length)+'<h3>Коллекции</h3>'+list(2,2+sets.length)+'<p class="small">Обложки подкатегорий можно менять во вкладке «Категории».</p>')
+showPanel('Оформление','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(\'cats\')">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip chosen">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="chip" onclick="vault.open()">Резервные копии</button><button class="reset" onclick="logout()">Выйти</button></div><h3>Баннеры</h3>'+list(0,2)+'<h3>Основные категории</h3>'+list(2+sets.length)+'<h3>Коллекции</h3>'+list(2,2+sets.length)+'<p class="small">Обложки подкатегорий можно менять во вкладке «Категории».</p>')
 note(message)}
 function designEdit(i){
 chosen=slots[i];let path=chosen.category?chosen.category.image_url:chosen.group?groupPath(chosen.group):configImage(chosen.n)
