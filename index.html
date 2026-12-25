@@ -618,6 +618,17 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 .recentNav button:disabled{opacity:.3}
 @media(max-width:980px){#root .recentStrip .materialsGrid{grid-auto-columns:calc((100% - 36px)/4)}}
 @media(max-width:680px){#root .recentStrip .materialsGrid{grid-auto-columns:calc((100% - 12px)/2)}.recentStrip .row h2{font-size:clamp(20px,5.5vw,29px)}}
+#modal .album[data-slide],#zoom[data-slide]{touch-action:pan-y pinch-zoom}
+.photoPager{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px auto 8px;color:#dac2d1}
+.photoPager button{display:grid;place-items:center;background:none;border:none;width:42px;height:40px;padding:0 0 4px;font:26px/1 Georgia;color:inherit}
+.photoPager span{display:flex;gap:6px;align-items:center;font:14px system-ui}
+.photoPager i{width:6px;height:6px;border-radius:8px;background:#655462}
+.photoPager i.active{width:16px;background:#deb7ce}
+#modal .album[data-slide]{margin-bottom:0}
+#zoom .zoomPicture{overflow:hidden;border-radius:16px}
+#zoom .close{z-index:4}
+#zoom .photoPager{margin:4px auto 0}
+#zoom:has(.photoPager) .uploaded{max-height:calc(89dvh - 72px)}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -1059,7 +1070,7 @@ await loadAll()}catch(e){$('notice').hidden=false;$('notice').textContent='Не�
 function keyOf(i){return live?rows[i].id:i}
 function thumb(i){return live?photo(rows[i].material_images[0]?.image_url,rows[i].title):art(data[i][0])}
 function like(i){let on=saved.includes(keyOf(i));return '<button class="heart '+(on?'on':'')+'" aria-label="Избранное — '+h(data[i][2])+'" aria-pressed="'+on+'" onclick="toggleFav('+i+')">'+(on?heart.replace('none','currentColor'):heart)+'</button>'}
-function toggleFav(i){let id=keyOf(i);saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);try{localStorage.museFav=JSON.stringify(saved)}catch{}render();if(modal.open){let pos=modal.scrollTop;liveDetail(i,-1,Number(modal.dataset.currentPiece));modal.scrollTop=pos}}
+function toggleFav(i){let id=keyOf(i);saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);try{localStorage.museFav=JSON.stringify(saved)}catch{}render();if(modal.open){let pos=modal.scrollTop,n=modal.querySelector(".album")?.dataset.slide;liveDetail(i,-1,Number(modal.dataset.currentPiece));if(n)modal.querySelector(".album").showSlide(+n);modal.scrollTop=pos}}
 const pieceTag='muse:piece:'
 const oldPieces=new Map()
 function flatRoot(id){
@@ -1231,7 +1242,79 @@ function cards(ids,recent=false){
  }).join('')+'</div>'
 }
 function realBlocks(a){return [['Промтик ♡',a.prompt]].filter(x=>String(x[1]||'').trim()).map(([t,v])=>'<div class="block"><div class="row"><b>'+t+'</b><button class="copy" onclick="copyText(this)">Копировать</button></div><div style="white-space:pre-wrap">'+h(v)+'</div></div>').join('')}
-function zoomFile(el){$('zoom').innerHTML=photo(el.dataset.path)+'<button class="close" aria-label="Закрыть" onclick="this.parentNode.close()">×</button>';$('zoom').showModal()}
+function slideControls(host,paths,initial,update){
+ const nav=document.createElement('div')
+ nav.className='photoPager'
+ nav.innerHTML='<button aria-label="Предыдущее фото">‹</button><span aria-live="polite"></span><button aria-label="Следующее фото">›</button>'
+ if(host===modal)throw Error('Missing album')
+ if(host.id==='zoom')host.append(nav)
+ else host.after(nav)
+ const [back,label,next]=nav.children
+ let current=-1,gesture
+ function show(n){
+  const pos=(n+paths.length)%paths.length
+  if(pos===current)return
+  const direction=current<0?0:Math.sign(n-current)
+  current=pos
+  host.dataset.slide=pos
+  label.setAttribute('aria-label','Фото '+(pos+1)+' из '+paths.length)
+  label.innerHTML=paths.length>7?(pos+1)+' / '+paths.length:paths.map((_,k)=>'<i class="'+(k===pos?'active':'')+'"></i>').join('')
+  update(pos,direction)
+ }
+ back.onclick=()=>show(current-1)
+ next.onclick=()=>show(current+1)
+ const dialog=host.closest('dialog')
+ dialog.onkeydown=e=>{
+  if(e.target.closest('.partRail,.pinLayer')||e.altKey||e.ctrlKey||e.metaKey)return
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1))}
+ }
+ host.onpointerdown=e=>{
+  gesture=e.isPrimary&&e.button===0&&!e.target.closest('.heart,.close,.photoPager')?{x:e.clientX,y:e.clientY,id:e.pointerId}:null
+ }
+ host.onpointercancel=()=>gesture=null
+ host.onpointerup=e=>{
+  if(!gesture||gesture.id!==e.pointerId)return
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y
+  gesture=null
+  if(Math.abs(dx)<32||Math.abs(dx)<Math.abs(dy)*1.3)return
+  const stop=ev=>{ev.preventDefault();ev.stopImmediatePropagation()}
+  host.addEventListener('click',stop,{capture:true,once:true})
+  setTimeout(()=>host.removeEventListener('click',stop,true),350)
+  show(current+(dx<0?1:-1))
+ }
+ host.ondragstart=()=>false
+ host.showSlide=show
+ host.slidePaths=paths
+ show(initial)
+}
+function changePicture(btn,path,dir){
+ btn.dataset.path=path
+ btn.innerHTML=photo(path,'Фото')
+ if(dir&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ btn.firstChild.animate([{transform:'translateX('+(dir*20)+'%)',opacity:.25},{transform:'none',opacity:1}],{duration:225,easing:'ease-out'})
+}
+function setupPhotos(paths){
+ const album=modal.querySelector('.album'),btn=album.querySelector('.photo')
+ modal.onkeydown=null
+ if(paths.length<2)return
+ slideControls(album,paths,0,(n,d)=>{
+  if(btn.dataset.path!==paths[n])changePicture(btn,paths[n],d)
+  const layer=album.querySelector('.pinLayer')
+  if(layer)layer.hidden=n!==0
+ })
+}
+function zoomFile(el){
+ const zoom=$('zoom'),album=el.closest('.album')
+ delete zoom.dataset.slide;zoom.onkeydown=zoom.onpointerdown=zoom.onpointerup=zoom.onpointercancel=null
+ zoom.innerHTML='<div class="zoomPicture">'+photo(el.dataset.path)+'</div><button class="close" aria-label="Закрыть" onclick="this.parentNode.close()">×</button>'
+ if(album?.slidePaths){
+  slideControls(zoom,album.slidePaths,+album.dataset.slide,(n,d)=>{
+   if(d)changePicture(zoom.firstChild,album.slidePaths[n],d)
+   album.showSlide(n)
+  })
+ }
+ zoom.showModal()
+}
 function promptJump(){
  const dest=modal.querySelector('.promptStart')
  modal.scrollTop+=dest.getBoundingClientRect().top-modal.querySelector('.bar').getBoundingClientRect().bottom-8
@@ -1255,9 +1338,11 @@ const hasPrompt=!!String(m.prompt||'').trim()
 const partPrompts=list.some(p=>String(p.prompt||'').trim())
 const jump=hasPrompt?'Промтик ♡':''
 const promptHTML='<div class="promptStart">'+(hasPrompt?'':'<p class="noPrompt">'+(partPrompts?'Промты есть у отдельных вещей. Выбери вещь в составе образа.':'Промтик пока не добавлен ♡')+'</p>')+realBlocks(m)+'</div>'
-let pictures=imgs.filter(x=>x.image_url).map((x,n)=>'<button class="tile photo" data-path="'+h(x.image_url)+'" onclick="zoomFile(this)">'+photo(x.image_url,m.title)+'</button>').join('')
+const pathsForSlides=imgs.filter(x=>x.image_url).map(x=>x.image_url)
+let pictures=imgs.filter(x=>x.image_url).slice(0,1).map((x,n)=>'<button class="tile photo" data-path="'+h(x.image_url)+'" onclick="zoomFile(this)">'+photo(x.image_url,m.title)+'</button>').join('')
 modal.innerHTML='<div class="row bar">'+(j<0?'<b>'+h(pathFor(flatRoot(a.category_id)).split('/').pop())+'</b>':'<button onclick="liveDetail('+i+');modal.scrollTop=prior">‹ К образу</button>')+(jump?'<button class="jump" onclick="promptJump()">'+jump+' ↓</button>':'')+'<button class="close" aria-label="Закрыть" onclick="modal.close()">×</button></div><div class="detail"><div><div class="album">'+pictures+(j<0?like(i):'')+'</div></div><div><h2>'+h(m.title)+'</h2>'+materialBadges(a,m)+promptHTML+'</div></div>'
 if(!modal.open)modal.showModal();modal.scrollTop=0;if(list.length)attachParts(list,i,start)
+setupPhotos(pathsForSlides)
 }
 function homePage(){
 let ids=data.map((_,i)=>i),popular=live?ids.filter(i=>rows[i].is_popular):[],recent=ids.slice(0,12)
@@ -1585,7 +1670,7 @@ function attachParts(list,i,start){
    const btn=document.createElement('button');btn.dataset.detailN=n;btn.setAttribute('aria-label',p.title);btn.title=p.title
    if(container===layer){btn.style.left=100*pin.x+'%';btn.style.top=100*pin.y+'%'}
    else btn.innerHTML=photo(p.image_url,p.title)
-   btn.onclick=()=>select(n,true);container.append(btn)
+   btn.onclick=()=>{album.showSlide?.(0);select(n,true)};container.append(btn)
   }
  })
  const initial=list[start]?start:0
