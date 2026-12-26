@@ -675,6 +675,11 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 @media(min-width:1050px){.folderGrid:not(.innerFolders){grid-template-columns:repeat(6,minmax(0,1fr));max-width:none;gap:14px}.folderGrid:not(.innerFolders) .folderName{font-size:clamp(16px,1.44vw,22px);padding:7%}}
 .folderTile:focus-visible,.folderBack:focus-visible,.folderLoose:focus-visible,.folderTabs button:focus-visible{outline:2px solid #efc3df;outline-offset:3px}
 #panel .folderCovers .swatch{min-width:0}
+#panel .photoMode{width:100%;margin-top:6px;border:1px solid #79586c;border-radius:16px;background:#392533;color:#f9e3f0;padding:7px 4px;min-height:44px;font:13px/1.25 system-ui;overflow-wrap:anywhere}
+#panel .photoMode[aria-pressed=true]{color:#fff3fa;border-color:#e2b9cb;background:#59394c}
+#panel .photoQuality{display:grid;grid-template-columns:minmax(0,1fr);margin:14px 0 6px;gap:6px}
+#panel .photoQuality select{min-width:0;width:100%;font-size:15px}
+#panel .photoQuality small,.photoSet .qualityHint{color:#cdbdc9;font:13px/1.45 system-ui}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -726,8 +731,69 @@ function publicCredits(){
   }).join('')
 }
 const markedOrder=30000
+function qualityField(key){
+ return '<label class="photoQuality">Качество нового фото<select name="quality_'+key+'"><option value="high">♡ Высокое качество</option><option value="original">Оригинал</option></select><small>WebP до 2560 пикселей по длинной стороне или исходный файл без изменений. GIF сохраняется целиком.</small></label>'
+}
+function qualityControl(cell,item,index){
+ if(!item.file)return
+ if(item.file.type==='image/gif'){
+  const label=document.createElement('small');label.textContent='GIF · оригинал';cell.append(label);return
+ }
+ const btn=document.createElement('button')
+ btn.type='button';btn.className='photoMode'
+ function update(){
+  btn.textContent=item.original?'✓ Оригинал':'♡ Высокое качество'
+  btn.setAttribute('aria-label','Фото '+(index+1)+' · сохранить оригинал')
+  btn.setAttribute('aria-pressed',String(!!item.original))
+ }
+ btn.onclick=()=>{item.original=!item.original;item.saved=null;dirty=true;update()}
+ update();cell.append(btn)
+}
+async function staticPhoto(file){
+ if(file.type==='image/jpeg')return true
+ if(!['image/png','image/webp'].includes(file.type))return false
+ const png=file.type==='image/png',view=new DataView(await file.arrayBuffer())
+ let i=png?8:12
+ if(png?view.getUint32(0)!==0x89504e47:view.getUint32(8)!==0x57454250)return false
+ while(i+8<=view.byteLength){
+  const id=view.getUint32(i+(png?4:0)),size=view.getUint32(i+(png?0:4),!png)
+  if(png){
+   if(id===0x6163544c)return false
+   if(id===0x49444154)return true
+  }else{
+   if(id===0x414e494d||id===0x414e4d46||(id===0x56503858&&(view.getUint8(i+8)&2)))return false
+   if(id===0x56503820||id===0x5650384c)return true
+  }
+  i+=size+(png?12:8+(size&1))
+ }
+ return false
+}
+async function preparePhoto(file,mode){
+ if(!file||mode!=='high'||file.type==='image/gif')return file
+ let image,canvas
+ try{
+  if(!await staticPhoto(file))return file
+  note('Подготовка фото…')
+  image=await createImageBitmap(file,{imageOrientation:'from-image'})
+  const scale=Math.min(1,2560/Math.max(image.width,image.height))
+  if(scale===1&&file.type==='image/webp')return file
+  canvas=document.createElement('canvas')
+  canvas.width=Math.max(1,Math.round(image.width*scale))
+  canvas.height=Math.max(1,Math.round(image.height*scale))
+  const ctx=canvas.getContext('2d',{alpha:true})
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
+  ctx.drawImage(image,0,0,canvas.width,canvas.height)
+  const result=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.95))
+  if(result?.type==='image/webp'&&result.size>0&&result.size<file.size)return result
+ }catch{}finally{
+  image?.close?.()
+  if(canvas)canvas.width=canvas.height=0
+ }
+ return file
+}
+
 function galleryField(name){
- return '<fieldset class="files photoSet"><legend>Фото и GIF</legend><p class="guide">Добавляй по одному или сразу несколько. Нажми на фото, чтобы сделать его обложкой.</p><div class="coverGrid"></div><input type="file" multiple name="'+name+'" accept="image/jpeg,image/png,image/webp,image/gif"></fieldset>'
+ return '<fieldset class="files photoSet"><legend>Фото и GIF</legend><p class="guide">Добавляй по одному или сразу несколько. Нажми на фото, чтобы сделать его обложкой.</p><p class="qualityHint">Под каждым новым фото можно выбрать «Высокое качество» или «Оригинал». Нажми на режим, чтобы переключить. GIF сохраняется без изменений.</p><div class="coverGrid"></div><input type="file" multiple name="'+name+'" accept="image/jpeg,image/png,image/webp,image/gif"></fieldset>'
 }
 function initGallery(form,items,marked){
  const grid=form.querySelector('.coverGrid'),input=grid.nextElementSibling
@@ -756,6 +822,7 @@ function initGallery(form,items,marked){
     if(t===cover)cover=items[0]
     dirty=true;paint()
    }
+   qualityControl(cell,t,i)
    grid.append(cell)
   }
  }
@@ -776,6 +843,7 @@ async function storeGallery(form,author=false){
   if(!t.saved&&t.file){
    const f=new FormData()
    f.set('avatar',t.file)
+   f.set('quality_avatar',t.original?'original':'high')
    t.saved=author?await authorImage(f,null,result.length):(await upload(f,'avatar'))[0]
   }
   result.push(t.saved||t.ref)
@@ -1884,7 +1952,7 @@ if(isCat)manageTree();else{
 }
 }
 function field(name,title,v='',type='text'){return '<label>'+title+(type==='area'?'<textarea name="'+name+'" rows="3">'+h(v)+'</textarea>':'<input name="'+name+'" value="'+h(v)+'" '+(type==='required'?'required':'')+'>')+'</label>'}
-function photoField(name,title,old=[],multi=false){return '<fieldset class="files"><legend>'+title+'</legend><div class="mini">'+old.filter(Boolean).map(k=>'<label>'+photo(k)+'<span><input type="checkbox" value="'+h(k)+'" name="keep_'+name+'" checked> Оставить</span></label>').join('')+'</div><input type="file" name="'+name+'" accept="image/jpeg,image/png,image/webp,image/gif" '+(multi?'multiple':'')+' onchange="previews(this)"><div class="mini"></div></fieldset>'}
+function photoField(name,title,old=[],multi=false){return '<fieldset class="files"><legend>'+title+'</legend><div class="mini">'+old.filter(Boolean).map(k=>'<label>'+photo(k)+'<span><input type="checkbox" value="'+h(k)+'" name="keep_'+name+'" checked> Оставить</span></label>').join('')+'</div><input type="file" name="'+name+'" accept="image/jpeg,image/png,image/webp,image/gif" '+(multi?'multiple':'')+' onchange="previews(this)"><div class="mini"></div>'+qualityField(name)+'</fieldset>'}
 function previews(el){let holder=el.nextElementSibling;holder.replaceChildren();for(let f of el.files){let im=new Image();im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);holder.append(im)}}
 let scopeList=[],expanded=new Set(),managing=false
 const displayPath=id=>pathFor(id).split('/').join(' › ')
@@ -2223,6 +2291,7 @@ const formats={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/g
 async function upload(f,k,multi=false){
 let files=f.getAll(k).filter(v=>v?.name),out=multi||!files.length?f.getAll('keep_'+k):[]
 for(let file of files){let ext=formats[file.type];if(!ext||file.size>20*1024*1024)throw Error('Выбери JPG, PNG, GIF или WebP до 20 МБ.')
+file=await preparePhoto(file,f.get('quality_'+k));ext=formats[file.type]
 let name='archive/'+crypto.randomUUID()+'.'+ext;note('Загрузка фото…');await checked(bucket().upload(name,file,{contentType:file.type}));out.push(name)}
 return out}
 function textRow(f){let title=f.get('title').trim();if(!title)throw Error('Укажи название.');return {title,prompt:f.get('prompt')}}
@@ -2243,7 +2312,7 @@ let imgs=await storeGallery($('editor'))
 if(publish&&!imgs.length)throw Error('Для публикации добавь фото.')
 if(look)for(let el of $('components').children){
 let pf=new FormData();for(let control of el.querySelectorAll('[name]')){if(control.type==='file'){for(let file of control.files)pf.append(control.name,file)}else if(control.type!=='checkbox'||control.checked)pf.append(control.name,control.value)}
-if(el.cut)pf.set('piece',el.cut)
+if(el.cut){pf.set('piece',el.cut);pf.set('quality_piece','original')}
 let image_url=(await upload(pf,'piece'))[0]||null
 if(publish&&!image_url)throw Error('Добавь фото каждой детали или сохрани черновик.')
 partsData.push({...textRow(pf),description:el.originalPart.description??'',novelai_tags:el.originalPart.novelai_tags??'',part_type:pf.get('part_type'),image_url,sort_order:partOrder(partsData.length,el.pin)})
@@ -2343,7 +2412,7 @@ function designEdit(i){
 chosen=slots[i];let path=chosen.category?chosen.category.image_url:chosen.group?groupPath(chosen.group):configImage(chosen.n)
 candidate=null;let [x,y,z]=framing(path),wide=i<2
 let preview=(shape)=>'<div class="sample '+shape+'">'+(path?framed(path):wide?'<span class="defaultArt d'+i+'"></span>':chosen.group?setCover(chosen.index):folderArt(chosen.category))+'<strong>'+h(i===0?'Muse Archive':chosen.label)+'</strong></div>'
-showPanel(chosen.category?displayPath(chosen.category.id):chosen.label,'<form id="designForm">'+(i===1?'<p class="guide">Фон нижнего баннера на главной, перед подвалом сайта. Кнопка «Открыть избранное» показывает каждому его сохранённые вещи и образы. Одно фото для всех экранов.</p>':'')+'<div class="sampleSet">'+(wide?'<small>Компьютер</small>':'')+preview(i===0?'wide':i===1?'short':chosen.group?'collection':chosen.category.parent_id?'folderPreview folderWide':'folderPreview')+(chosen.category&&!chosen.category.parent_id?'<small>На главной</small>'+preview('square'):'')+(wide?'<small>Телефон</small>'+preview(i===0?'phone':'phone lower'):'')+'</div><label>Выбрать изображение<input type="file" id="designFile" accept="image/jpeg,image/png,image/webp,image/gif"></label><span class="small">'+(wide?'Лучше широкое фото с главным объектом справа.':chosen.group?'Подойдёт горизонтальное фото 4:3.':chosen.category.parent_id?'Лучше широкое фото с главным объектом справа.':'Для каталога подойдёт квадратное фото. На главной оно будет вертикальным.')+' JPG, PNG, GIF или WebP до 20 МБ.</span>'+cropControls(x,y,z,!!path)+'<div class="tools sticky"><button class="pill" id="applyDesign" disabled>Сохранить</button><button type="button" class="chip" onclick="if(leave())returnDesign()">Назад</button></div>'+(path?'<button type="button" class="danger" onclick="if(confirm(\'Вернуть исходное оформление?\'))task(()=>storeDesign(true))">Вернуть исходное изображение</button>':'')+'</form>')
+showPanel(chosen.category?displayPath(chosen.category.id):chosen.label,'<form id="designForm">'+(i===1?'<p class="guide">Фон нижнего баннера на главной, перед подвалом сайта. Кнопка «Открыть избранное» показывает каждому его сохранённые вещи и образы. Одно фото для всех экранов.</p>':'')+'<div class="sampleSet">'+(wide?'<small>Компьютер</small>':'')+preview(i===0?'wide':i===1?'short':chosen.group?'collection':chosen.category.parent_id?'folderPreview folderWide':'folderPreview')+(chosen.category&&!chosen.category.parent_id?'<small>На главной</small>'+preview('square'):'')+(wide?'<small>Телефон</small>'+preview(i===0?'phone':'phone lower'):'')+'</div><label>Выбрать изображение<input type="file" id="designFile" accept="image/jpeg,image/png,image/webp,image/gif"></label><span class="small">'+(wide?'Лучше широкое фото с главным объектом справа.':chosen.group?'Подойдёт горизонтальное фото 4:3.':chosen.category.parent_id?'Лучше широкое фото с главным объектом справа.':'Для каталога подойдёт квадратное фото. На главной оно будет вертикальным.')+' JPG, PNG, GIF или WebP до 20 МБ.</span>'+qualityField('design')+cropControls(x,y,z,!!path)+'<div class="tools sticky"><button class="pill" id="applyDesign" disabled>Сохранить</button><button type="button" class="chip" onclick="if(leave())returnDesign()">Назад</button></div>'+(path?'<button type="button" class="danger" onclick="if(confirm(\'Вернуть исходное оформление?\'))task(()=>storeDesign(true))">Вернуть исходное изображение</button>':'')+'</form>')
 $('designFile').onchange=async e=>{
 let file=e.target.files[0];if(!file)return
 candidate=null;$('applyDesign').disabled=true;dirty=true
@@ -2372,6 +2441,7 @@ const old=s.category?s.category.image_url:s.group?groupPath(s.group):configImage
 const prefix='design/'+$('posX').value+'-'+$('posY').value+'-z'+($('magnify').value||100)+'-'
 if(!file&&old){note('Подготовка фото…');file=await checked(bucket().download(old))}
 if(!file||!formats[file.type])throw Error('Выбери исходное фото ещё раз.')
+if(candidate)file=await preparePhoto(file,$('designForm').elements.namedItem('quality_design').value)
 path=prefix+crypto.randomUUID()+'.'+formats[file.type]
 note('Загрузка изображения…')
 await checked(bucket().upload(path,file,{contentType:file.type}))}
