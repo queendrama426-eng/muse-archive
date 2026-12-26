@@ -641,6 +641,11 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 #vault label{display:block;font:15px/1.55 system-ui}
 #vault button:disabled{opacity:.55}
 .vaultDue{border:1px solid #dcb4ca55;background:#48243955;border-radius:14px;padding:10px 12px;width:100%;margin:12px auto;text-align:left}
+.customAttr:not([hidden]){display:flex;align-items:center;gap:6px;padding:8px}
+.customAttr input{flex:1;min-width:0}
+.night .attrList button[data-pick][aria-pressed=true]{background:#53384a;border-color:#deb2c9;color:#fff4fb}
+.attrList button[data-pick][aria-pressed=true]::before{content:'✓ ';color:#f7d1e5}
+.attrList button{max-width:100%}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -957,7 +962,7 @@ function init(){
  const bar=root.querySelector('.refine'),out=root.querySelector('.matches')
  if(!bar)return
  const groups={style:'Стиль',season:'Сезон'}
- const values=(i,k)=>[String(rows[i]?.[k]||'').trim()].filter(Boolean)
+ const values=(i,k)=>attributeValues(rows[i]?.[k])
  const opts=Object.fromEntries(Object.keys(groups).map(k=>[k,[...new Set(scoped.flatMap(i=>values(i,k)))].sort((a,b)=>a.localeCompare(b,'ru'))]))
  const icons={style:'M10 2Q10 10 2 11Q10 12 10 20Q11 12 18 11Q11 10 10 2ZM18 2v5m-2.5-2.5h5',season:'M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'}
  function update(results=true,focus=''){
@@ -1344,11 +1349,11 @@ function promptJump(){
 function materialBadges(a,m){
  const fields=[a.category_id,...extraIds(a)].map(id=>pathFor(flatRoot(id)).split('/')[1])
  if(m!==a)fields.unshift(m.part_type)
- fields.push(a.style,a.season)
+ fields.push(...attributeValues(a.style),...attributeValues(a.season))
  const labels=new Map()
  for(const field of fields){
   const value=String(field||'').trim()
-  const key=value.toLowerCase().replace(/ё/g,'е')
+  const key=attributeKey(value)
   if(value&&!labels.has(key))labels.set(key,value)
  }
  return labels.size?'<ul class="materialBadges" aria-label="Характеристики">'+Array.from(labels.values(),v=>'<li>'+h(v)+'</li>').join('')+'</ul>':''
@@ -1800,9 +1805,9 @@ const displayPath=id=>pathFor(id).split('/').join(' › ')
 function picker(fieldName,id,exclude,look){
 managing=false
 if(fieldName==='category_id'&&look){
- managing=false;scopeList=[]
+ managing=false;scopeList=categories.filter(c=>browsable(c)&&pathFor(c.id).split("/")[0]!=="Образы")
  const rootLook=categories.find(c=>!c.parent_id&&c.name==='Образы')
- return '<input type="hidden" name="category_id" value="'+h(id||rootLook?.id)+'">'
+ return '<input type="hidden" id="selection" name="category_id" value="'+h(id||rootLook?.id)+'">'
 }
 const original=id
 id=flatRoot(id)
@@ -1815,7 +1820,7 @@ function togglePicker(){
 let box=$('branches');box.hidden=!box.hidden;$('trigger').setAttribute('aria-expanded',!box.hidden)
 if(!box.hidden){$('findBranch').value='';drawPicker();$('trigger').scrollIntoView({block:'center'})}
 }
-function validPicker(){let v=$('selection');if(!v||v.value)return true;if($('branches').hidden)togglePicker();note('Выбери категорию в дереве.');return false}
+function validPicker(){let v=$('selection');if(!v||v.value)return true;if(!$('branches')){note('Не найдена категория «Образы».');return false}if($('branches').hidden)togglePicker();note('Выбери категорию в дереве.');return false}
 function drawPicker(){
 let term=(managing?$('filterCat'):$('findBranch')).value.toLowerCase().replace(/ё/g,'е').trim()
 let target=managing?$('entries'):$('levels')
@@ -2021,30 +2026,66 @@ const suggestions={
 style:'Современный|Повседневный|Вечерний|Деловой|Спортивный|Уличный|Романтический|Винтаж|Минимализм|Бохо|Готика|Гранж|Y2K|Кокетт|Академический|Исторический|Традиционный|Фэнтези|Тёмное фэнтези|Эльфийский|Сказочный|Киберпанк',
 season:'Весна|Лето|Осень|Зима|Демисезон|Все сезоны',
 }
+function attributeKey(v){
+ const key=v.trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ')
+ const match=key.match(/^(современн|историческ|повседневн|вечерн|делов|спортивн|уличн|романтическ|сказочн|нарядн|домашн)(ая|яя|ые|ие|ый|ий|ой)$/)
+ return match?match[1]:key
+}
+function attributeValues(raw){
+ const seen=new Set()
+ return String(raw??'').split(' · ').map(t=>t.trim()).filter(t=>{
+  const key=attributeKey(t)
+  if(!t||seen.has(key))return false
+  seen.add(key);return true
+ })
+}
 function attrPicker(k,title,current){
 const v=String(current??'').trim()
-const values=[...new Set([...suggestions[k].split('|'),...real.map(a=>String(a[k]??'').trim()),v].filter(Boolean))]
-const buttons=['',...values].map(t=>'<button type="button" aria-pressed="'+(v===t)+'" data-pick="'+h(t)+'" onclick="selectAttribute(this)">'+h(t||'Не указано')+'</button>').join('')
-return '<div class="attrBox"><button type="button" class="attrHead" aria-expanded="false" aria-controls="options-'+k+'" onclick="expandAttribute(this)"><b>'+title+'</b><span>'+h(v||'Выбрать')+'</span></button><div class="attrList" id="options-'+k+'" hidden>'+buttons+'<button type="button" onclick="selectAttribute(this,true)">＋ Свой вариант</button></div><input hidden type="text" name="'+k+'" value="'+h(v)+'" aria-label="'+title+' — свой вариант" placeholder="Свой вариант"></div>'
+const values=[...new Set([...suggestions[k].split('|'),...real.flatMap(a=>attributeValues(a[k])),...attributeValues(v)].filter(Boolean))]
+const active=attributeValues(v)
+const buttons=['',...values].map(t=>'<button type="button" aria-pressed="'+(t?active.includes(t):!active.length)+'" data-pick="'+h(t)+'" onclick="selectAttribute(this)">'+h(t||'Не указано')+'</button>').join('')
+return '<div class="attrBox"><button type="button" class="attrHead" aria-expanded="false" aria-controls="options-'+k+'" onclick="expandAttribute(this)"><b>'+title+'</b><span>'+h(v||'Выбрать')+'</span></button><div class="attrList" id="options-'+k+'" hidden>'+buttons+'<button type="button" onclick="selectAttribute(this,true)">＋ Свой вариант</button></div><input hidden type="text" name="'+k+'" value="'+h(v)+'"><div class="customAttr" hidden><input type="text" aria-label="'+title+' — свой вариант" placeholder="Свой вариант" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();addAttribute(this.parentElement)}"><button type="button" class="glass" onclick="addAttribute(this.parentElement)">Добавить</button></div></div>'
 }
 function expandAttribute(head){
 const list=head.nextElementSibling,open=list.hidden
 for(const other of $('editor').querySelectorAll('.attrHead')){
 other.setAttribute('aria-expanded',String(open&&other===head))
 other.nextElementSibling.hidden=!open||other!==head
+const custom=other.parentElement.querySelector('.customAttr')
+if(custom.firstElementChild.value.trim())addAttribute(custom)
+custom.hidden=true
 }
 if(open)list.scrollTop=0
 }
-function selectAttribute(button,custom=false){
-const list=button.parentElement,head=list.previousElementSibling,input=list.nextElementSibling
-input.hidden=!custom
-input.value=custom?'':button.dataset.pick
-head.querySelector('span').textContent=custom?'Свой вариант':input.value||'Выбрать'
-for(const item of list.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===button))
-head.setAttribute('aria-expanded','false');list.hidden=true;dirty=true
-if(custom)input.focus();else head.focus({preventScroll:true})
+function selectAttribute(button,custom=false,force=false){
+ const list=button.parentElement,input=list.nextElementSibling,form=input.nextElementSibling
+ if(custom){form.hidden=!form.hidden;if(!form.hidden)form.firstElementChild.focus();return}
+ const t=button.dataset.pick
+ let values=attributeValues(input.value)
+ if(!t){values=[];form.firstElementChild.value='';form.hidden=true}
+ else if(values.includes(t)&&!force)values=values.filter(x=>x!==t)
+ else{
+  if(input.name==='season')values=t==='Все сезоны'?[]:values.filter(x=>x!=='Все сезоны')
+  values=values.filter(x=>attributeKey(x)!==attributeKey(t))
+  values.push(t)
+ }
+ input.value=values.join(' · ')
+ list.previousElementSibling.querySelector('span').textContent=input.value||'Выбрать'
+ for(const el of list.querySelectorAll('[data-pick]'))el.setAttribute('aria-pressed',String(el.dataset.pick?values.includes(el.dataset.pick):!values.length))
+ dirty=true
 }
-
+function addAttribute(form){
+ const field=form.firstElementChild,list=form.previousElementSibling.previousElementSibling
+ for(const value of attributeValues(field.value)){
+  let btn=Array.from(list.querySelectorAll('[data-pick]')).find(el=>attributeKey(el.dataset.pick)===attributeKey(value))
+  if(!btn){
+   btn=document.createElement('button');btn.type='button';btn.dataset.pick=value;btn.textContent=value
+   btn.onclick=()=>selectAttribute(btn);list.lastElementChild.before(btn)
+  }
+  selectAttribute(btn,false,true)
+ }
+ field.value='';form.hidden=true
+}
 function extraPicker(x){if(!scopeList.length)return '';
  const ids=new Set(extraIds(x).map(flatRoot))
  function level(parent,seen=new Set()){
@@ -2084,7 +2125,7 @@ function entryTags(x,f){
 }
 function edit(id,look=false){
 let x=real.find(a=>a.id===id)||{};editing=x;look=x.is_outfit??look
-showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+galleryField('gallery')+picker('category_id',x.category_id,null,look)+extraPicker(x)+textFields(x)+'<details class="attributes"><summary>Дополнительно <small>· необязательно</small></summary><p class="small">Выбери нужные параметры. Остальные можно пропустить.</p><div class="attrGroup">'+attrPicker('style','Стиль',x.style)+attrPicker('season','Сезон',x.season)+'</div></details>'+'<fieldset><legend>Коллекции</legend>'+groupFields(x)+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><p>Детали будут открываться внутри образа. В выбранных разделах появится обложка образа.</p><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true;document.getElementById(&quot;components&quot;).lastElementChild.scrollIntoView({block:&quot;start&quot;})">Добавить деталь</button>':'')+actions(id,false)+'</form>')
+showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+galleryField('gallery')+picker('category_id',x.category_id,null,look)+extraPicker(x)+textFields(x)+'<details class="attributes"><summary>Дополнительно <small>· необязательно</small></summary><p class="small">Можно отметить несколько стилей и сезонов. Чтобы убрать отметку, нажми ещё раз.</p><div class="attrGroup">'+attrPicker('style','Стиль',x.style)+attrPicker('season','Сезон',x.season)+'</div></details>'+'<fieldset><legend>Коллекции</legend>'+groupFields(x)+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><p>Детали будут открываться внутри образа. В выбранных разделах появится обложка образа.</p><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true;document.getElementById(&quot;components&quot;).lastElementChild.scrollIntoView({block:&quot;start&quot;})">Добавить деталь</button>':'')+actions(id,false)+'</form>')
 const pics=x.material_images||[]
 initGallery($('editor'),pics.map(y=>({ref:y.image_url,path:y.image_url})),look&&x.outfit_parts?.some(pinOf)?(pics.find(y=>y.sort_order===markedOrder)||pics[0])?.image_url:null)
 syncExtras();if(look)for(let p of x.outfit_parts||[])addPart(p)
@@ -2100,6 +2141,7 @@ let name='archive/'+crypto.randomUUID()+'.'+ext;note('Загрузка фото�
 return out}
 function textRow(f){let title=f.get('title').trim();if(!title)throw Error('Укажи название.');return {title,prompt:f.get('prompt')}}
 async function saveEntry(x,look,publish){
+for(const form of $('editor').querySelectorAll('.customAttr'))if(form.firstElementChild.value.trim())addAttribute(form)
 let f=new FormData($('editor')),partsData=[],m={...textRow(f),category_id:f.get('category_id'),tags:entryTags(x,f),is_outfit:look,is_popular:f.has('popular'),published:false}
 const hiding=!publish&&(x.published||statusOf(x)==='hidden')
 if(hiding)m.tags.push(hiddenMark)
