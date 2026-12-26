@@ -646,6 +646,35 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 .night .attrList button[data-pick][aria-pressed=true]{background:#53384a;border-color:#deb2c9;color:#fff4fb}
 .attrList button[data-pick][aria-pressed=true]::before{content:'✓ ';color:#f7d1e5}
 .attrList button{max-width:100%}
+.folderGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,22px);max-width:1020px;margin:auto}
+.folderNav,.folderLoose,.folderTabs{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.folderBack{color:#e1c4d6;min-height:44px;font:14px system-ui;margin-bottom:8px;overflow-wrap:anywhere}
+.folderBack:last-child{flex-shrink:0;max-width:100%}
+.folderTile,#designForm .sample.folderPreview{isolation:isolate;display:grid;position:relative;overflow:hidden;border-radius:18px;border:1px solid #614859;background:#211421;text-align:left;aspect-ratio:1.04;width:100%;padding:0;align-items:end;min-width:0}
+.folderTile .art,#designForm .folderPreview .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;aspect-ratio:auto}
+.folderTile:after,#designForm .folderPreview:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#3218270a,#3218271c 42%,#0e0710fa);pointer-events:none}
+.folderTile .folderName,#designForm .folderPreview strong{position:relative;z-index:1;display:block;font:400 clamp(18px,2.1vw,30px)/1.13 Georgia,serif;color:#fff4fb;overflow-wrap:anywhere;padding:8%;text-shadow:0 1px 5px #150611;background:none}
+.innerFolders{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.innerFolders .folderTile,#designForm .sample.folderWide{aspect-ratio:2.65;align-items:center;max-height:210px}
+.innerFolders .folderTile:after,#designForm .folderWide:after{background:linear-gradient(90deg,#1d101dfd,#231421e6 34%,#30152c15)}
+.innerFolders .folderName,#designForm .folderWide strong{padding:5%;max-width:80%;font-size:clamp(20px,2.1vw,27px)}
+.folderName small{display:block;color:#e6c6d9;font:13px system-ui;margin-top:12px}
+.folderLoose,.folderTabs button{color:#ead8e4;font:15px system-ui;border:1px solid #53414f;border-radius:16px;background:#1a101a;padding:13px 17px}
+.folderLoose{width:100%;max-width:1020px;margin:14px auto}
+.folderTabs{justify-content:start;margin-bottom:16px;flex-wrap:wrap}
+.folderTabs button[aria-pressed=true]{background:#473343;border-color:#bc92a9}
+.folderHint{color:#d8bfcf;margin-bottom:16px}
+.folderTile:hover,.folderBack:hover,.folderLoose:hover{filter:brightness(1.13)}
+.night span.art.starlit{display:grid;place-items:center;padding-left:52%;font:56px Georgia;color:#e6c6d9;background:radial-gradient(ellipse at 74% 40%,#735167,#261b30 62%)}
+#designForm .sample.folderPreview:not(.folderWide){max-width:220px;justify-self:center}
+#designForm .sample.folderPreview strong{inset:auto;font-size:19px}
+#panel .folderCovers .swatch .art{aspect-ratio:2.65}
+.folderCovers summary{padding:12px 0;cursor:pointer;font:600 16px system-ui}
+#panel .swatch img[data-file]:not(.artLoaded),#designForm img[data-file]:not(.artLoaded){opacity:0}
+@media(max-width:680px){.folderGrid:not(.innerFolders){grid-template-columns:repeat(2,minmax(0,1fr))}.folderGrid.innerFolders{grid-template-columns:1fr}.folderTile .folderName{font-size:clamp(16px,4.7vw,22px)}.innerFolders .folderName{font-size:clamp(20px,5.7vw,26px)}.folderTabs button{font-size:14px;padding:12px}}
+@media(min-width:1050px){.folderGrid:not(.innerFolders){grid-template-columns:repeat(6,minmax(0,1fr));max-width:none;gap:14px}.folderGrid:not(.innerFolders) .folderName{font-size:clamp(16px,1.44vw,22px);padding:7%}}
+.folderTile:focus-visible,.folderBack:focus-visible,.folderLoose:focus-visible,.folderTabs button:focus-visible{outline:2px solid #efc3df;outline-offset:3px}
+#panel .folderCovers .swatch{min-width:0}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -661,7 +690,7 @@ const $=id=>document.getElementById(id),root=$('root'),q=$('q'),modal=$('modal')
 const heart='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21S2 14.5 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 6.5-10 13-10 13Z"/></svg>'
 $('fav').innerHTML=heart+'Избранное'
 const art=i=>'<span class="art" style="--x:'+(.9+i%4*32.73)+'%;--y:'+(1.15+Math.floor(i/4)*48.85)+'%"></span>'
-function go(m='',keep=false){if(!keep)activeGroup='';branch=!keep&&m!=='Образы'&&cats.includes(m)?m:'';fold=false;facet='';mode=branch?'Каталог':m;filters={};resetQuery();render();window.scrollTo(0,0)}
+function go(m='',keep=false){directOnly=false;showLooks=false;if(!keep)activeGroup='';branch=!keep&&m!=='Образы'&&cats.includes(m)?m:'';fold=false;facet='';mode=branch?'Каталог':m;filters={};resetQuery();render();window.scrollTo(0,0)}
 function head(t,m){return '<div class="row"><h2>'+t+'</h2>'+(m?'<button class="more" onclick="go(this.dataset.m)" data-m="'+m+'">Смотреть все</button>':'')+'</div>'}
 let credits=[]
 const creditKinds=['Благодарности','Полезные ссылки']
@@ -954,9 +983,58 @@ if(!p&&label!=='Одежда')sub=null
 let key=p?p+'/'+label:label,active=branch===key||branch.startsWith(key+'/'),count=ids.filter(j=>inside(j,key)).length
 return '<div class="twig"><button class="node '+(active?'chosen':'')+'" data-key="'+h(key)+'" onclick="pick(this.dataset.key)" '+(sub?'aria-expanded="'+active+'"':'')+'>'+(!p?cover(cats.indexOf(label)):smallCover(key))+'<span>'+h(label)+'</span><small>'+count+'</small>'+(sub?'<i></i>':'')+'</button>'+(active&&sub?'<div class="children">'+nodes(sub,key,ids)+'</div>':'')+'</div>'
 }).join('')}
+let directOnly=false,showLooks=false
+function enterFolder(path,direct=false){
+ mode='Каталог';branch=path;directOnly=direct;showLooks=false
+ filters={};facet='';activeGroup='';resetQuery();render();window.scrollTo(0,0)
+}
+function childFolders(path){
+ const parent=path?categories.find(c=>pathFor(c.id)===path):null
+ return categories.filter(c=>browsable(c)&&(path?parent&&c.parent_id===parent.id:!c.parent_id))
+}
+function folderArt(c){
+ if(c.image_url)return framed(c.image_url,'')
+ if(!c.parent_id&&cats.indexOf(c.name)>=0&&cats.indexOf(c.name)<6)return cover(cats.indexOf(c.name))
+ const fallback={'Современная':5,'Вечерняя':0,'Историческая':2,'Фэнтези':3,'Деловая':5}
+ const index=Object.hasOwn(fallback,c.name)?fallback[c.name]:-1
+ return index>=0?'<span class="art ice'+index+'"></span>':'<span class="art starlit" aria-hidden="true">✧</span>'
+}
+function folderButton(path,content,cls,direct=false){
+ return '<button type="button" class="'+cls+'" data-folder="'+h(path)+'" onclick="enterFolder(this.dataset.folder,'+direct+')">'+content+'</button>'
+}
+function folderPage(base){
+ if(!libraryReady)return {html:head('Каталог')+'<p role="status">Загружаем разделы…</p>'}
+ const levels=branch?branch.split('/'):[]
+ const title=directOnly?'Без подкатегории':levels.at(-1)||'Каталог'
+ const parent=directOnly?branch:levels.slice(0,-1).join('/')
+ const back=branch?folderButton(parent,'←&ensp;'+h(parent.split('/').pop()||'Каталог'),'folderBack'):''
+ const nav='<div class="folderNav">'+back+(parent?folderButton('','Все разделы','folderBack'):'')+'</div>'
+ const heading=nav+head(h(title))
+ const kids=childFolders(branch)
+ if(!directOnly&&(!branch||kids.length)){
+  const tiles=kids.map(c=>{
+   const label='<span class="folderName">'+h(c.name)+(branch?'<small>Открыть &nbsp;→</small>':'')+'</span>'
+   return folderButton(pathFor(c.id),folderArt(c)+label,'folderTile')
+  }).join('')
+  const loose=branch&&base.some(i=>allPaths[i].includes(branch))?folderButton(branch,'Без подкатегории <span>→</span>','folderLoose',true):''
+  return {html:heading+'<div class="folderGrid '+(branch?'innerFolders':'')+'">'+tiles+'</div>'+loose}
+ }
+ let ids=base.filter(i=>directOnly?allPaths[i].includes(branch):inside(i,branch))
+ let tabs=''
+ if(branch==='Одежда'||branch.startsWith('Одежда/')){
+  const solo=ids.filter(i=>!rows[i].is_outfit),looks=ids.filter(i=>rows[i].is_outfit)
+  if(solo.length&&looks.length){
+   tabs='<div class="folderTabs">'+[solo,looks].map((list,i)=>'<button aria-pressed="'+(showLooks===!!i)+'" onclick="showLooks='+!!i+';filters={};facet=\'\';render()">'+(i?'В образах':'Вещи')+' · '+list.length+'</button>').join('')+'</div>'
+   ids=showLooks?looks:solo
+  }else if(looks.length)tabs='<p class="folderHint">В этом разделе пока только вещи из образов.</p>'
+ }
+ return {html:heading+tabs,ids}
+}
+
 function draw(base){
 const list=base
-const scoped=list.filter(i=>inside(i,branch))
+const page=mode==='Каталог'&&!activeGroup?folderPage(base):null
+const scoped=page?page.ids:list.filter(i=>inside(i,branch))
 const area='<div class="refine"></div><div class="matches" aria-live="polite"></div>'
 function init(){
  const bar=root.querySelector('.refine'),out=root.querySelector('.matches')
@@ -985,6 +1063,11 @@ function init(){
  }
  bar.onkeydown=e=>{if(e.key==='Escape'&&facet){const k=facet;facet='';update(false,k)}}
  update()
+}
+if(page){
+ root.innerHTML=page.html+(scoped?'<div class="results">'+(scoped.length?area:'<p class="empty">В этом разделе пока нет материалов.</p>')+'</div>':'')
+ if(scoped?.length)init()
+ return
 }
 if(mode==='Образы'||mode==='Избранное'){
   const fav=mode==='Избранное'
@@ -1040,6 +1123,9 @@ img.classList.add('artLoaded')
 catch{blobMap.delete(k);photoFailed(img)}
 }),{rootMargin:'160px'})
 function photoFailed(img){
+ if(img.closest('.folderTile,.folderPreview,.swatch')){
+  const alt=document.createElement('span');alt.className='art starlit';alt.textContent='✧';img.replaceWith(alt);return
+ }
  if(!img.closest('#modal,#zoom,#archiveHints')){img.alt='Фото недоступно';return}
  const note=document.createElement('span');note.className='art blank';note.textContent='Фото недоступно';img.replaceWith(note)
 }
@@ -1191,7 +1277,7 @@ function pickDetail(i){
  if(mode==='Избранное')return favParts(i)[0]??-1
  const a=rows[i]
  if(!branch||!a.is_outfit)return -1
- return a.outfit_parts.findIndex((p,n)=>{const path=partPath(a,n);return path===branch||path.startsWith(branch+'/')})
+ return a.outfit_parts.findIndex((p,n)=>{const path=partPath(a,n);return path===branch||(!(mode==='Каталог'&&directOnly)&&path.startsWith(branch+'/'))})
 }
 function partHeart(i,n){
  const liked=saved.includes(pieceKey(rows[i],n))
@@ -2181,7 +2267,7 @@ if(publish){
 }
 }catch(e){throw Error('Запись могла сохраниться частично как черновик. Обнови страницу и проверь её перед повтором. '+e.message)}
 await finish(publish?'Опубликовано':hiding?'Материал скрыт':'Черновик сохранён')}
-async function finish(message){dirty=false;branch='';filters={};facet='';try{await loadAll();dashboard(pageKind,message)}catch{box.innerHTML='';note('Изменения отправлены. Обнови страницу для проверки.')}}
+async function finish(message){dirty=false;directOnly=false;showLooks=false;branch='';filters={};facet='';try{await loadAll();dashboard(pageKind,message)}catch{box.innerHTML='';note('Изменения отправлены. Обнови страницу для проверки.')}}
 function removeEntry(){let c=pageKind==='cats',x=editing
 if(c&&(!x.parent_id||categories.some(a=>a.parent_id===x.id)||real.some(a=>a.category_id===x.id||extraIds(a).includes(x.id)||a.tags?.some(t=>t.startsWith(pieceTag)&&t.endsWith(':'+x.id)))))return note('Можно удалить только пустую подкатегорию.')
 if(!confirm('Удалить «'+(c?x.name:x.title)+'» из каталога? Файлы останутся в Storage.'))return
@@ -2236,17 +2322,28 @@ function styleMenu(message=''){
 if(localImage){URL.revokeObjectURL(localImage);localImage=''}
 candidate=null;pageKind='design';backToGroups=false
 slots=[{label:'Главный баннер',n:0},{label:'Избранное ♡',n:1},...groupsList.map((g,i)=>({label:g.title,n:g.slot,group:g,index:i})),...categories.filter(c=>!c.parent_id).map(c=>({label:c.name,category:c}))]
+const subStart=slots.length
+const sections=[]
+function collect(parent){
+ const children=categories.filter(c=>c.parent_id===parent.id&&browsable(c))
+ if(!children.length)return
+ const from=slots.length
+ for(const c of children)slots.push({label:c.name,category:c})
+ sections.push({from,to:slots.length,title:displayPath(parent.id)})
+ for(const child of children)collect(child)
+}
+for(const c of categories.filter(c=>!c.parent_id))collect(c)
 let list=(from,to)=>'<div class="swatches">'+slots.slice(from,to).map((s,i)=>{
 let n=from+i,path=s.category?s.category.image_url:s.group?groupPath(s.group):configImage(s.n)
-let thumb=path?framed(path,s.label):n<2?'<span class="defaultArt d'+n+'"></span>':s.group?setCover(s.index):cover(n-2-sets.length)
+let thumb=path?framed(path,s.label):n<2?'<span class="defaultArt d'+n+'"></span>':s.group?setCover(s.index):folderArt(s.category)
 return '<button class="swatch" onclick="designEdit('+n+')">'+thumb+'<span>'+h(n===1?'Нижний баннер · Избранное':s.label)+'</span></button>'}).join('')+'</div>'
-showPanel('Оформление','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(\'cats\')">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip chosen">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="chip" onclick="vault.open()">Резервные копии</button><button class="reset" onclick="logout()">Выйти</button></div><h3>Баннеры</h3>'+list(0,2)+'<h3>Основные категории</h3>'+list(2+sets.length)+'<h3>Коллекции</h3>'+list(2,2+sets.length)+'<p class="small">Обложки подкатегорий можно менять во вкладке «Категории».</p>')
+showPanel('Оформление','<div class="tools"><button class="chip" onclick="dashboard()">Материалы</button><button class="chip" onclick="dashboard(\'cats\')">Категории</button><button class="chip" onclick="groupDashboard()">Коллекции</button><button class="chip chosen">Оформление</button><button class="chip" onclick="creditDashboard()">Благодарности и ссылки</button><button class="chip" onclick="authorDashboard()">Заметки</button><button class="chip" onclick="vault.open()">Резервные копии</button><button class="reset" onclick="logout()">Выйти</button></div><h3>Баннеры</h3>'+list(0,2)+'<h3>Обложки каталога</h3><p class="small">Основные обложки также появятся на главной. Нажми на папку, чтобы изменить фото или кадр.</p>'+list(2+sets.length,subStart)+sections.map(g=>'<details class="folderCovers" '+(g.from===subStart?'open':'')+'><summary>'+h(g.title)+'</summary>'+list(g.from,g.to)+'</details>').join('')+'<h3>Коллекции</h3>'+list(2,2+sets.length))
 note(message)}
 function designEdit(i){
 chosen=slots[i];let path=chosen.category?chosen.category.image_url:chosen.group?groupPath(chosen.group):configImage(chosen.n)
 candidate=null;let [x,y,z]=framing(path),wide=i<2
-let preview=(shape)=>'<div class="sample '+shape+'">'+(path?framed(path):wide?'<span class="defaultArt d'+i+'"></span>':chosen.group?setCover(chosen.index):cover(i-2-sets.length))+'<strong>'+h(i===0?'Muse Archive':chosen.label)+'</strong></div>'
-showPanel(chosen.label,'<form id="designForm">'+(i===1?'<p class="guide">Фон нижнего баннера на главной, перед подвалом сайта. Кнопка «Открыть избранное» показывает каждому его сохранённые вещи и образы. Одно фото для всех экранов.</p>':'')+'<div class="sampleSet">'+(wide?'<small>Компьютер</small>':'')+preview(i===0?'wide':i===1?'short':chosen.group?'collection':'square')+(wide?'<small>Телефон</small>'+preview(i===0?'phone':'phone lower'):'')+'</div><label>Выбрать изображение<input type="file" id="designFile" accept="image/jpeg,image/png,image/webp,image/gif"></label><span class="small">'+(wide?'Лучше широкое фото с главным объектом справа.':chosen.group?'Подойдёт горизонтальное фото 4:3.':'Лучше вертикальное фото 4:5.')+' JPG, PNG, GIF или WebP до 20 МБ.</span>'+cropControls(x,y,z,!!path)+'<div class="tools sticky"><button class="pill" id="applyDesign" disabled>Сохранить</button><button type="button" class="chip" onclick="if(leave())returnDesign()">Назад</button></div>'+(path?'<button type="button" class="danger" onclick="if(confirm(\'Вернуть исходное оформление?\'))task(()=>storeDesign(true))">Вернуть исходное изображение</button>':'')+'</form>')
+let preview=(shape)=>'<div class="sample '+shape+'">'+(path?framed(path):wide?'<span class="defaultArt d'+i+'"></span>':chosen.group?setCover(chosen.index):folderArt(chosen.category))+'<strong>'+h(i===0?'Muse Archive':chosen.label)+'</strong></div>'
+showPanel(chosen.category?displayPath(chosen.category.id):chosen.label,'<form id="designForm">'+(i===1?'<p class="guide">Фон нижнего баннера на главной, перед подвалом сайта. Кнопка «Открыть избранное» показывает каждому его сохранённые вещи и образы. Одно фото для всех экранов.</p>':'')+'<div class="sampleSet">'+(wide?'<small>Компьютер</small>':'')+preview(i===0?'wide':i===1?'short':chosen.group?'collection':chosen.category.parent_id?'folderPreview folderWide':'folderPreview')+(chosen.category&&!chosen.category.parent_id?'<small>На главной</small>'+preview('square'):'')+(wide?'<small>Телефон</small>'+preview(i===0?'phone':'phone lower'):'')+'</div><label>Выбрать изображение<input type="file" id="designFile" accept="image/jpeg,image/png,image/webp,image/gif"></label><span class="small">'+(wide?'Лучше широкое фото с главным объектом справа.':chosen.group?'Подойдёт горизонтальное фото 4:3.':chosen.category.parent_id?'Лучше широкое фото с главным объектом справа.':'Для каталога подойдёт квадратное фото. На главной оно будет вертикальным.')+' JPG, PNG, GIF или WebP до 20 МБ.</span>'+cropControls(x,y,z,!!path)+'<div class="tools sticky"><button class="pill" id="applyDesign" disabled>Сохранить</button><button type="button" class="chip" onclick="if(leave())returnDesign()">Назад</button></div>'+(path?'<button type="button" class="danger" onclick="if(confirm(\'Вернуть исходное оформление?\'))task(()=>storeDesign(true))">Вернуть исходное изображение</button>':'')+'</form>')
 $('designFile').onchange=async e=>{
 let file=e.target.files[0];if(!file)return
 candidate=null;$('applyDesign').disabled=true;dirty=true
