@@ -692,11 +692,47 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 #museSpace .msGold{--fill:#f6c37c}
 #museSpace .msRed{--fill:#ff869e}
 #museSpace .msWarn{margin-top:8px;color:#ffccb0}
+#delicateGate{width:min(90vw,390px);border:1px solid #79586c;background:linear-gradient(150deg,#251923,#0f0911);color:#fff3fa;padding:24px;border-radius:24px;text-align:center;max-height:90dvh;overflow:auto}
+#delicateGate::backdrop{background:#07050cba;backdrop-filter:blur(8px)}
+#delicateGate h2{font:normal 26px/1.1 Georgia,serif}
+#delicateGate p{font:15px/1.5 system-ui;color:#e3cdda;margin:14px 0}
+#delicateGate label{display:flex;align-items:center;text-align:left;gap:10px;font:14px/1.35 system-ui;color:#f5e1ec;min-height:44px}
+#delicateGate input{width:20px;height:20px;flex:none;accent-color:#deb8ce}
+#delicateGate button{min-height:46px;font:15px system-ui;margin-top:8px;width:100%}
+#delicateGate #acceptDelicate{background:#543649;color:white;border:1px solid #956b86;border-radius:24px}
+#panel .delicateField{border:1px solid #594254;border-radius:16px;padding:13px;margin:12px 0;background:#21131d}
+#panel .delicateField label{margin:0 0 7px}
+#panel .delicateField small{font:13px/1.45 system-ui;color:#d9c1d2}
+#root .veil,#archiveHints .veil{display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;width:100%;aspect-ratio:2/3;background:#322336}
+#root .veil .art,#archiveHints .veil .art,.folderTile.maskFolder .art,.twig .maskFolder .art{filter:blur(22px) brightness(.53)!important;pointer-events:none;user-select:none}
+#root .veil .art,#archiveHints .veil .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#root .veilText{position:relative;z-index:1;display:grid;gap:10px;justify-items:center;text-align:center;max-width:100%;font:14px/1.3 system-ui;color:#fff4fb;text-shadow:0 1px 5px #140b14;padding:6px;overflow-wrap:anywhere}
+#root .veilText b{background:#21121ecc;border:1px solid #dfbcd1a6;border-radius:22px;padding:9px 10px;font:14px system-ui}
+#archiveHints .veil{width:48px;height:56px;flex:none;border-radius:9px}
+#archiveHints .veilText{position:relative;font-size:0}
+#archiveHints .veilText b{display:none}
+#archiveHints .veilText:after{content:'♡';font-size:20px}
+#hideDelicate:not([hidden]){display:block;color:#debcd2;font:14px/1.4 system-ui;margin:20px auto;padding:12px 16px;border:1px solid #513748;border-radius:22px}
+#hideDelicate[hidden]{display:none}
 </style>
-<div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
+<style>
+#popularShelf .more:after{content:" ↓"}
+#popularShelf .more[aria-expanded=true]:after{content:" ↑"}
+#popularShelf .more{min-height:44px;white-space:nowrap;color:#d9bcca}
+#popularShelf .row{flex-wrap:wrap}
+#popularShelf .materialsGrid{align-items:start}
+@media(max-width:680px){
+ #popularShelf .row h2{font-size:clamp(20px,5.5vw,29px)}
+ #root #popularShelf.recentStrip .materialsGrid:has(>.item:nth-child(3)){grid-auto-columns:43%}
+ #popularShelf .recentNav{display:none}
+}
+#popularShelf.recentStrip:not(:has(.item:nth-child(3))) .more{display:none}
+@media(min-width:681px){#popularShelf.recentStrip:not(:has(.item:nth-child(5))) .more{display:none}}
+@media(min-width:981px){#popularShelf.recentStrip:not(:has(.item:nth-child(7))) .more{display:none}}
+</style><div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
 <form class="search" role="search" id="finder"><button type="submit" aria-label="Искать"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><path d="M16 16L22 22"/></svg></button><input id="q" autocomplete="off" enterkeyhint="search" role="combobox" aria-controls="archiveHints" aria-autocomplete="list" aria-expanded="false" type="search" aria-label="Поиск по библиотеке" placeholder="Поиск по архиву…"><button id="clearQuery" type="button" aria-label="Очистить поиск и вернуться на главную" hidden>×</button><div id="archiveHints" role="listbox" aria-label="Подсказки" hidden></div></form></div></div>
-<div id="notice" hidden></div><main id="root"></main><footer><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button onclick="go('Каталог')">Каталог</button><button class="adminLink" onclick="openPanel()">Управление</button></footer><dialog id="panel"><div class="bar"><div class="row"><h2 id="panelTitle"></h2><button class="close" aria-label="Закрыть" onclick="if(leave())panel.close()">×</button></div><div role="status" id="msg"></div></div><div id="box"></div></dialog>
+<div id="notice" hidden></div><main id="root"></main><button hidden id="hideDelicate" type="button" onclick="rememberDelicate(false)">Снова скрывать деликатный контент</button><dialog id="delicateGate" aria-labelledby="gateTitle"><h2 id="gateTitle">Деликатный контент</h2><p>В карточке могут быть иллюстрации в нижнем белье. Открыть её?</p><label><input type="checkbox" id="rememberDelicate">Всегда показывать такие карточки в этом браузере</label><button type="button" id="acceptDelicate">Показать ♡</button><button type="button" onclick="this.closest('dialog').close()">Отмена</button></dialog><footer><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button onclick="go('Каталог')">Каталог</button><button class="adminLink" onclick="openPanel()">Управление</button></footer><dialog id="panel"><div class="bar"><div class="row"><h2 id="panelTitle"></h2><button class="close" aria-label="Закрыть" onclick="if(leave())panel.close()">×</button></div><div role="status" id="msg"></div></div><div id="box"></div></dialog>
 <dialog id="modal"></dialog>
 <dialog id="zoom" aria-label="Увеличенное фото"></dialog><script>
 const cats=['Одежда','Обувь','Причёски','Украшения','Аксессуары','Образы'],sets=['Восточная классика','Европейская эстетика','Фэнтези-миры','Современные образы']
@@ -707,7 +743,7 @@ const $=id=>document.getElementById(id),root=$('root'),q=$('q'),modal=$('modal')
 const heart='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21S2 14.5 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 6.5-10 13-10 13Z"/></svg>'
 $('fav').innerHTML=heart+'Избранное'
 const art=i=>'<span class="art" style="--x:'+(.9+i%4*32.73)+'%;--y:'+(1.15+Math.floor(i/4)*48.85)+'%"></span>'
-function go(m='',keep=false){directOnly=false;showLooks=false;if(!keep)activeGroup='';branch=!keep&&m!=='Образы'&&cats.includes(m)?m:'';fold=false;facet='';mode=branch?'Каталог':m;filters={};resetQuery();render();window.scrollTo(0,0)}
+function go(m='',keep=false){popularExpanded=false;popularOffset=0;directOnly=false;showLooks=false;if(!keep)activeGroup='';branch=!keep&&m!=='Образы'&&cats.includes(m)?m:'';fold=false;facet='';mode=branch?'Каталог':m;filters={};resetQuery();render();window.scrollTo(0,0)}
 function head(t,m){return '<div class="row"><h2>'+t+'</h2>'+(m?'<button class="more" onclick="go(this.dataset.m)" data-m="'+m+'">Смотреть все</button>':'')+'</div>'}
 let credits=[]
 const creditKinds=['Благодарности','Полезные ссылки']
@@ -972,7 +1008,49 @@ function readGroups(record){
 }
 const extraPrefix='muse:category:'
 function extraIds(x){return (x.tags||[]).filter(t=>t.startsWith(extraPrefix)).map(t=>t.slice(extraPrefix.length)).filter(id=>id!==x.category_id&&cat(id))}
-function plainTags(tags=[]){return (tags||[]).filter(t=>t!==hiddenMark&&!t.startsWith(pubPrefix)&&!t.startsWith(extraPrefix)&&!t.startsWith(pieceTag)&&!retired.includes(t)&&!groupsList.some(g=>g.tag===t))}
+const delicateTag='muse:delicate:v1',choiceKey='muse.delicate.allow.v1'
+let allowDelicate=false,oneDelicate=null
+try{allowDelicate=localStorage.getItem(choiceKey)==='yes'}catch{}
+function underwearPath(path){
+ return String(path||'').split('/').some(part=>normalizeQuery(part)==='нижнее белье')
+}
+function delicate(i){
+ const a=rows[i]
+ if(!a)return false
+ if(a.tags?.includes(delicateTag)||allPaths[i]?.some(underwearPath))return true
+ return !!a.outfit_parts?.some(p=>{
+  const legacy=oldPieces.get(p.image_url)
+  return legacy&&(legacy.tags?.includes(delicateTag)||[legacy.category_id,...extraIds(legacy)].some(id=>underwearPath(pathFor(id))))
+ })
+}
+function covered(i){return !allowDelicate&&delicate(i)}
+function updateChoice(){
+ $('hideDelicate').hidden=!allowDelicate
+}
+function rememberDelicate(value){
+ allowDelicate=value;oneDelicate=null
+ try{if(value)localStorage.setItem(choiceKey,'yes');else localStorage.removeItem(choiceKey)}catch{}
+ closeHints();render()
+}
+function askDelicate(i,j,start){
+ const a=rows[i],gate=$('delicateGate')
+ $('rememberDelicate').checked=false
+ $('acceptDelicate').onclick=()=>{
+  const remember=$('rememberDelicate').checked
+  gate.close()
+  if(remember)rememberDelicate(true)
+  else oneDelicate=a.id
+  const idx=rows.findIndex(x=>x.id===a.id)
+  if(idx>=0)liveDetail(idx,j,start)
+ }
+ if(!gate.open)gate.showModal()
+}
+modal.addEventListener('close',()=>{if(!modal.open)oneDelicate=null})
+function delicateField(x){
+ return '<div class="delicateField"><label><input type="checkbox" name="delicate" '+(x.tags?.includes(delicateTag)?'checked':'')+'> Деликатный контент</label><small>Размывает превью и убирает карточку из недавних. Для категории «Нижнее бельё» действует автоматически. Карточка остаётся публичной.</small></div>'
+}
+
+function plainTags(tags=[]){return (tags||[]).filter(t=>t!==delicateTag&&t!==hiddenMark&&!t.startsWith(pubPrefix)&&!t.startsWith(extraPrefix)&&!t.startsWith(pieceTag)&&!retired.includes(t)&&!groupsList.some(g=>g.tag===t))}
 function visitGroup(i){
   activeGroup=groupsList[i].id
   go('Коллекции',true)
@@ -1061,7 +1139,7 @@ function pick(p){if(p&&p===branch&&(!p.startsWith('Одежда')||!categories.s
 function nodes(o,p,ids){return Object.entries(o).map(([label,sub],i)=>{
 if(!p&&label!=='Одежда')sub=null
 let key=p?p+'/'+label:label,active=branch===key||branch.startsWith(key+'/'),count=ids.filter(j=>inside(j,key)).length
-return '<div class="twig"><button class="node '+(active?'chosen':'')+'" data-key="'+h(key)+'" onclick="pick(this.dataset.key)" '+(sub?'aria-expanded="'+active+'"':'')+'>'+(!p?cover(cats.indexOf(label)):smallCover(key))+'<span>'+h(label)+'</span><small>'+count+'</small>'+(sub?'<i></i>':'')+'</button>'+(active&&sub?'<div class="children">'+nodes(sub,key,ids)+'</div>':'')+'</div>'
+return '<div class="twig"><button class="node '+(underwearPath(key)&&!allowDelicate?'maskFolder ':'')+(active?'chosen':'')+'" data-key="'+h(key)+'" onclick="pick(this.dataset.key)" '+(sub?'aria-expanded="'+active+'"':'')+'>'+(!p?cover(cats.indexOf(label)):smallCover(key))+'<span>'+h(label)+'</span><small>'+count+'</small>'+(sub?'<i></i>':'')+'</button>'+(active&&sub?'<div class="children">'+nodes(sub,key,ids)+'</div>':'')+'</div>'
 }).join('')}
 let directOnly=false,showLooks=false
 function enterFolder(path,direct=false){
@@ -1094,7 +1172,7 @@ function folderPage(base){
  if(!directOnly&&(!branch||kids.length)){
   const tiles=kids.map(c=>{
    const label='<span class="folderName">'+h(c.name)+(branch?'<small>Открыть &nbsp;→</small>':'')+'</span>'
-   return folderButton(pathFor(c.id),folderArt(c)+label,'folderTile')
+   return folderButton(pathFor(c.id),folderArt(c)+label,underwearPath(pathFor(c.id))&&!allowDelicate?'folderTile maskFolder':'folderTile')
   }).join('')
   const loose=branch&&base.some(i=>allPaths[i].includes(branch))?folderButton(branch,'Без подкатегории <span>→</span>','folderLoose',true):''
   return {html:heading+'<div class="folderGrid '+(branch?'innerFolders':'')+'">'+tiles+'</div>'+loose}
@@ -1164,6 +1242,7 @@ init()
 }
 
 function render(){
+updateChoice()
 const home=!mode
 $('top').classList.toggle('compact',!!mode)
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.textContent===(mode||'Главная')))
@@ -1251,7 +1330,8 @@ const {data:sessionInfo}=await db.auth.getSession()
 if(sessionInfo?.session){const {data:verified}=await db.auth.getUser();admin=verified?.user?.id===OWNER}
 await loadAll()}catch(e){$('notice').hidden=false;$('notice').textContent='Нет связи с каталогом. Обнови страницу. '+e.message}finally{restoring=false;if(pendingOpen&&panel.open)openPanel();pendingOpen=false}}
 function keyOf(i){return live?rows[i].id:i}
-function thumb(i){return live?photo(rows[i].material_images[0]?.image_url,rows[i].title):art(data[i][0])}
+function thumb(i){const image=live?photo(rows[i].material_images[0]?.image_url,rows[i].title):art(data[i][0])
+return covered(i)?'<span class="veil">'+image+'<span class="veilText">Деликатный контент<b>Показать ♡</b></span></span>':image}
 function like(i){let on=saved.includes(keyOf(i));return '<button class="heart '+(on?'on':'')+'" aria-label="Избранное — '+h(data[i][2])+'" aria-pressed="'+on+'" onclick="toggleFav('+i+')">'+(on?heart.replace('none','currentColor'):heart)+'</button>'}
 function toggleFav(i){let id=keyOf(i);saved=saved.includes(id)?saved.filter(x=>x!==id):saved.concat(id);try{localStorage.museFav=JSON.stringify(saved)}catch{}render();if(modal.open){let pos=modal.scrollTop,n=modal.querySelector(".album")?.dataset.slide;liveDetail(i,-1,Number(modal.dataset.currentPiece));if(n)modal.querySelector(".album").showSlide(+n);modal.scrollTop=pos}}
 const pieceTag='muse:piece:'
@@ -1402,14 +1482,38 @@ function expireMarks(){
  if(isFinite(next))freshTimer=setTimeout(expireMarks,next+10)
 }
 document.addEventListener('visibilitychange',expireMarks)
-function recentStrip(ids){
- return '<section class="recentStrip" aria-label="Недавно добавлено">'+head('Недавно добавлено','Каталог')+cards(ids,true)+'<div class="recentNav" hidden><button aria-label="Предыдущие карточки">‹</button><button aria-label="Следующие карточки">›</button></div></section>'
+let popularExpanded=false, popularOffset=0
+function popularStrip(ids){
+ const title='Популярное'
+ return '<section id="popularShelf" class="'+(popularExpanded?'':'recentStrip')+'" aria-label="'+title+'"><div class="row"><h2>'+title+'</h2><button class="more" aria-expanded="'+popularExpanded+'" aria-controls="popularGrid" onclick="togglePopular(this)">'+(popularExpanded?'Свернуть':'Смотреть все')+'</button></div>'+cards(ids).replace('<div class="grid materialsGrid"','<div id="popularGrid" class="grid materialsGrid"')+stripButtons()+'</section>'
 }
-function setupStrip(offset){
- const rail=root.querySelector('.recentStrip .materialsGrid')
+function togglePopular(button){
+ const shelf=button.closest('section'),grid=shelf.querySelector('.materialsGrid')
+ if(!popularExpanded)popularOffset=grid.scrollLeft
+ popularExpanded=!popularExpanded
+ shelf.classList.toggle('recentStrip',!popularExpanded)
+ button.textContent=popularExpanded?'Свернуть':'Смотреть все'
+ button.setAttribute('aria-expanded',String(popularExpanded))
+ setupPopular()
+}
+function setupPopular(){
+ const shelf=root.querySelector('#popularShelf')
+ if(!shelf)return
+ const grid=shelf.querySelector('.materialsGrid')
+ if(popularExpanded){
+  grid.onscroll=null
+  grid.nextElementSibling.hidden=true
+  grid.removeAttribute('tabindex')
+ }else setupStrip(popularOffset,grid,'Популярное')
+}
+function recentStrip(ids){
+ return '<section class="recentStrip" aria-label="Недавно добавлено">'+head('Недавно добавлено','Каталог')+cards(ids,true)+stripButtons()+'</section>'
+}
+function stripButtons(){return '<div class="recentNav" hidden><button aria-label="Предыдущие карточки">‹</button><button aria-label="Следующие карточки">›</button></div>' }
+function setupStrip(offset,rail=root.querySelector('.recentStrip:not(#popularShelf) .materialsGrid'),label='Последние публикации'){
  if(!rail)return
  rail.tabIndex=0
- rail.setAttribute('aria-label','Последние публикации')
+ rail.setAttribute('aria-label',label)
  const nav=rail.nextElementSibling,[prev,next]=nav.children
  const sync=()=>{
   const max=rail.scrollWidth-rail.clientWidth
@@ -1424,14 +1528,14 @@ function setupStrip(offset){
  prev.onclick=()=>step(-1);next.onclick=()=>step(1)
  sync()
 }
-window.addEventListener('resize',()=>root.querySelector('.recentStrip .materialsGrid')?.onscroll?.())
+window.addEventListener('resize',()=>root.querySelectorAll('.recentStrip .materialsGrid').forEach(rail=>rail.onscroll?.()))
 
 function cards(ids,recent=false){
  return '<div class="grid materialsGrid">'+ids.map(i=>{
  const a=rows[i],count=a.is_outfit?a.outfit_parts.length:0,n=pickDetail(i)
  const open='liveDetail('+i+',-1,'+n+')'
  const extras=mode==='Избранное'?favParts(i):n>=0?[n]:[]
- return '<div class="tile item"><button title="'+h(a.title)+'" aria-label="'+h(a.title)+'" onclick="'+open+'">'+thumb(i)+(recent?freshMark(a):'')+(count?badgeCount(count):'')+'</button><div class="cardFoot"><button class="cardTitle" onclick="'+open+'">'+h(a.title)+'</button>'+like(i)+'</div>'+extras.map(j=>'<button class="pieceLink" onclick="liveDetail('+i+',-1,'+j+')">'+(mode==='Избранное'?'♥ ':'↳ ')+h(a.outfit_parts[j].title)+'</button>').join('')+'</div>'
+ return '<div class="tile item"><button title="'+h(a.title)+'" aria-label="'+(covered(i)?'Показать деликатный контент · ':'')+h(a.title)+'" onclick="'+open+'">'+thumb(i)+(recent?freshMark(a):'')+(count?badgeCount(count):'')+'</button><div class="cardFoot"><button class="cardTitle" onclick="'+open+'">'+h(a.title)+'</button>'+like(i)+'</div>'+extras.map(j=>'<button class="pieceLink" onclick="liveDetail('+i+',-1,'+j+')">'+(mode==='Избранное'?'♥ ':'↳ ')+h(a.outfit_parts[j].title)+'</button>').join('')+'</div>'
  }).join('')+'</div>'
 }
 function realBlocks(a){return [['Промтик ♡',a.prompt]].filter(x=>String(x[1]||'').trim()).map(([t,v])=>'<div class="block"><div class="row"><b>'+t+'</b><button class="copy" onclick="copyText(this)">Копировать</button></div><div style="white-space:pre-wrap">'+h(v)+'</div></div>').join('')}
@@ -1525,6 +1629,7 @@ function materialBadges(a,m){
  return labels.size?'<ul class="materialBadges" aria-label="Характеристики">'+Array.from(labels.values(),v=>'<li>'+h(v)+'</li>').join('')+'</ul>':''
 }
 function liveDetail(i,j=-1,start=-1){
+if(covered(i)&&oneDelicate!==rows[i].id)return askDelicate(i,j,start)
 let a=rows[i],m=j<0?a:a.outfit_parts[j],imgs=j<0?a.material_images:[m],list=j<0&&a.is_outfit?a.outfit_parts:[]
 if(list.length&&imgs.some(t=>t.sort_order===markedOrder))imgs=[...imgs].sort((a,b)=>Number(b.sort_order===markedOrder)-Number(a.sort_order===markedOrder))
 const hasPrompt=!!String(m.prompt||'').trim()
@@ -1538,10 +1643,11 @@ if(!modal.open)modal.showModal();modal.scrollTop=0;if(list.length)attachParts(li
 setupPhotos(pathsForSlides)
 }
 function homePage(){
-let ids=data.map((_,i)=>i),popular=live?ids.filter(i=>rows[i].is_popular):[],recent=ids.slice(0,12)
-const offset=root.querySelector(".recentStrip .materialsGrid")?.scrollLeft||0
-root.innerHTML='<section>'+head('Категории','Каталог')+'<div class="grid">'+cats.map((c,i)=>'<button class="tile cat" onclick="go(cats['+i+'])">'+cover(i)+'<span>'+h(c)+'</span></button>').join('')+'</div></section>'+(libraryReady&&groupsList.some(g=>g.home)?'<section>'+head('Коллекции','Коллекции')+collections(true)+'</section>':'')+(popular.length?'<section>'+head('Популярное')+cards(popular.slice(0,6))+'</section>':'')+(recent.length?recentStrip(recent):'')+'<section class="banner'+(!libraryReady?' pendingArt':'')+'"><h2>Избранное ♡</h2><button class="pill" onclick="go(\'Избранное\')">Открыть избранное</button></section>'+publicCredits()
-setupStrip(offset);expireMarks()
+let ids=data.map((_,i)=>i),popular=live?ids.filter(i=>rows[i].is_popular):[],recent=ids.filter(i=>!delicate(i)).slice(0,12)
+const offset=root.querySelector(".recentStrip:not(#popularShelf) .materialsGrid")?.scrollLeft||0
+if(!popularExpanded)popularOffset=root.querySelector("#popularShelf .materialsGrid")?.scrollLeft||0
+root.innerHTML='<section>'+head('Категории','Каталог')+'<div class="grid">'+cats.map((c,i)=>'<button class="tile cat" onclick="go(cats['+i+'])">'+cover(i)+'<span>'+h(c)+'</span></button>').join('')+'</div></section>'+(libraryReady&&groupsList.some(g=>g.home)?'<section>'+head('Коллекции','Коллекции')+collections(true)+'</section>':'')+(popular.length?popularStrip(popular):'')+(recent.length?recentStrip(recent):'')+'<section class="banner'+(!libraryReady?' pendingArt':'')+'"><h2>Избранное ♡</h2><button class="pill" onclick="go(\'Избранное\')">Открыть избранное</button></section>'+publicCredits()
+setupPopular();setupStrip(offset);expireMarks()
 }
 
 const panel=$('panel'),box=$('box')
@@ -2323,11 +2429,11 @@ function entryTags(x,f){
   const matches=old.filter(prev=>flatRoot(prev)===id)
   return matches.length?matches:[id]
  })
- return [...new Set([...publicationTags(x),...plainTags(x.tags),...f.getAll('collection'),...keep.map(id=>extraPrefix+id)])]
+ return [...new Set([...publicationTags(x),...plainTags(x.tags),...(f.has('delicate')?[delicateTag]:[]),...f.getAll('collection'),...keep.map(id=>extraPrefix+id)])]
 }
 function edit(id,look=false){
 let x=real.find(a=>a.id===id)||{};editing=x;look=x.is_outfit??look
-showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+galleryField('gallery')+picker('category_id',x.category_id,null,look)+extraPicker(x)+textFields(x)+'<details class="attributes"><summary>Дополнительно <small>· необязательно</small></summary><p class="small">Можно отметить несколько стилей и сезонов. Чтобы убрать отметку, нажми ещё раз.</p><div class="attrGroup">'+attrPicker('style','Стиль',x.style)+attrPicker('season','Сезон',x.season)+'</div></details>'+'<fieldset><legend>Коллекции</legend>'+groupFields(x)+'</fieldset><label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><p>Детали будут открываться внутри образа. В выбранных разделах появится обложка образа.</p><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true;document.getElementById(&quot;components&quot;).lastElementChild.scrollIntoView({block:&quot;start&quot;})">Добавить деталь</button>':'')+actions(id,false)+'</form>')
+showPanel((id?'Изменить ':'Добавить ')+(look?'образ':'материал'),'<form id="editor">'+galleryField('gallery')+picker('category_id',x.category_id,null,look)+extraPicker(x)+textFields(x)+'<details class="attributes"><summary>Дополнительно <small>· необязательно</small></summary><p class="small">Можно отметить несколько стилей и сезонов. Чтобы убрать отметку, нажми ещё раз.</p><div class="attrGroup">'+attrPicker('style','Стиль',x.style)+attrPicker('season','Сезон',x.season)+'</div></details>'+'<fieldset><legend>Коллекции</legend>'+groupFields(x)+'</fieldset>'+delicateField(x)+'<label><input type="checkbox" name="popular" '+(x.is_popular?'checked':'')+'> Добавить в популярное</label>'+(look?'<h3>Состав образа</h3><p>Детали будут открываться внутри образа. В выбранных разделах появится обложка образа.</p><div id="components"></div><button type="button" class="glass" onclick="addPart();dirty=true;document.getElementById(&quot;components&quot;).lastElementChild.scrollIntoView({block:&quot;start&quot;})">Добавить деталь</button>':'')+actions(id,false)+'</form>')
 const pics=x.material_images||[]
 initGallery($('editor'),pics.map(y=>({ref:y.image_url,path:y.image_url})),look&&x.outfit_parts?.some(pinOf)?(pics.find(y=>y.sort_order===markedOrder)||pics[0])?.image_url:null)
 syncExtras();if(look)for(let p of x.outfit_parts||[])addPart(p)
