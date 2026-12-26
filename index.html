@@ -680,6 +680,18 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 #panel .photoQuality{display:grid;grid-template-columns:minmax(0,1fr);margin:14px 0 6px;gap:6px}
 #panel .photoQuality select{min-width:0;width:100%;font-size:15px}
 #panel .photoQuality small,.photoSet .qualityHint{color:#cdbdc9;font:13px/1.45 system-ui}
+#panel #museSpace{margin:14px 0;padding:9px 15px 14px;background:linear-gradient(120deg,#251822,#151119);border:1px solid #624855;border-radius:18px;color:#f7edf4;font:14px/1.45 system-ui}
+#museSpace .msLine{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center;justify-content:space-between}
+#museSpace strong{font-size:17px;color:#ffebf6}
+#museSpace button{font:14px system-ui;color:#ebbed6;min-height:44px}
+#museSpace small{display:block;color:#c9b8c4;font:12px/1.4 system-ui;margin-top:7px}
+#museSpace progress{--fill:#dba6c5;appearance:none;display:block;width:100%;height:8px;margin:8px 0;border:none;border-radius:8px;overflow:hidden;background:#453444;accent-color:var(--fill)}
+#museSpace progress::-webkit-progress-bar{background:#453444}
+#museSpace progress::-webkit-progress-value{background:var(--fill);border-radius:8px}
+#museSpace progress::-moz-progress-bar{background:var(--fill)}
+#museSpace .msGold{--fill:#f6c37c}
+#museSpace .msRed{--fill:#ff869e}
+#museSpace .msWarn{margin-top:8px;color:#ffccb0}
 </style>
 <div class="hero pendingArt" id="top"><header><button class="logo" onclick="go()"><i class="wing" aria-hidden="true"><svg viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M21 19C18 10 7 3 2 3Q2 18 12 20C3 25 12 36 17 28L21 19Q9 17 9 26M21 19C24 10 35 3 40 3Q40 18 30 20C39 25 30 36 25 28L21 19Q33 17 33 26M21 16v9"/></svg></i>Muse Archive</button><button id="menuToggle" aria-expanded="false" aria-label="Меню" aria-controls="primary"><svg width="24" height="22" viewBox="0 0 24 22" stroke="currentColor" stroke-width="1.5"><path d="M1 4h22M1 11h22M1 18h22"/></svg></button><nav id="primary"><button onclick="go()">Главная</button><button onclick="go('Каталог')">Каталог</button><button onclick="go('Коллекции')">Коллекции</button><button onclick="go('Образы')">Образы</button><button class="menuFav" onclick="go('Избранное')">Избранное</button></nav><button aria-label="Избранное" class="glass"  onclick="go('Избранное')" id="fav"></button></header><div class="filament" aria-hidden="true"></div>
 <div class="intro"><h1>Muse <em>Archive</em></h1><svg class="curl" viewBox="0 0 260 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 22C18 -22 215 61 199 24C192 12 141 41 187 35Q209 34 232 18M244 2l3 9h10l-8 6 3 9-8-6-8 6 3-9-8-6h10Z"/></svg><div class="sub">Библиотека образов для твоих персонажей</div><p>Вдохновение для ваших персонажей.<br>Одежда, образы и детали — от повседневности до исторических эпох и фэнтези.</p>
@@ -1941,6 +1953,41 @@ const vault=(()=>{
  return {open,reminder}
 })()
 
+function storageSummary(stats){
+ const {files,bytes,unknown}=stats||{}
+ if(![files,bytes,unknown].every(n=>Number.isSafeInteger(n)&&n>=0)||unknown>files)throw Error('stats')
+ const limit=1000000000,percent=bytes*100/limit
+ const amount=n=>(n/1000000).toLocaleString('ru-RU',{maximumFractionDigits:2})+' МБ'
+ const count=files.toLocaleString('ru-RU')
+ if(unknown)return '<p>Файлов — '+count+'. Занято не менее '+amount(bytes)+'. Не удалось определить размер части файлов.</p>'
+ const warning=percent>=100?'Достигнут ориентир 1 ГБ. Проверь расход в Supabase.':percent>=90?'Место заканчивается':percent>=70?'Использовано больше двух третей места':''
+ const ratio=(Math.floor(percent*10)/10).toLocaleString('ru-RU')
+ return '<div class="msLine"><span>'+amount(bytes)+' из 1 ГБ</span><b>'+ratio+'%</b></div>'+
+ '<progress aria-label="Заполненность хранилища" class="'+(percent>=90?'msRed':percent>=70?'msGold':'')+'" max="100" value="'+Math.min(percent,100)+'"></progress>'+
+ '<div class="msLine"><span>Файлов — '+count+'</span><span>Осталось ≈ '+amount(Math.max(0,limit-bytes))+'</span></div>'+
+ (warning?'<p class="msWarn">'+warning+'</p>':'')+
+ '<small>Только muse-images. Другие хранилища организации могут уменьшить остаток.</small>'
+}
+async function refreshStorage(){
+ const host=$('museSpace')
+ if(!admin||!db||!host)return
+ const out=host.querySelector('[role=status]'),btn=host.querySelector('button')
+ if(btn.disabled)return
+ btn.disabled=true;btn.textContent='Проверяю…'
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000)
+ try{
+  const stats=await checked(db.rpc('muse_storage_stats_v1').abortSignal(controller.signal))
+  if(admin&&host.isConnected)out.innerHTML=storageSummary(stats)
+ }catch(error){
+  if(admin&&host.isConnected)out.textContent=['PGRST202','42883'].includes(error?.code)?'Запусти Muse-Storage.txt в SQL Editor и нажми «Обновить».':error?.code==='42501'?'Доступ к счётчику есть только у владельца. Проверь вход.':'Не удалось проверить объём. Нажми «Обновить» чуть позже.'
+ }finally{clearTimeout(timer);btn.disabled=false;btn.textContent='Обновить'}
+}
+function mountStorage(){
+ if(!admin||!db)return
+ $('desk').insertAdjacentHTML('beforebegin','<div id="museSpace"><div class="msLine"><strong>♡ Хранилище</strong><button type="button" onclick="refreshStorage()">Обновить</button></div><div role="status">Считаю объём файлов…</div></div>')
+ refreshStorage()
+}
+
 function dashboard(k='materials',message=''){
 pageKind=k;editing=null
 const isCat=k==='cats'
@@ -1948,6 +1995,7 @@ showPanel('Управление архивом','<div class="tools"><button clas
 note(message)
 if(isCat)manageTree();else{
  mountDesk()
+ mountStorage()
  if(vault.reminder().due)$('desk').insertAdjacentHTML('beforebegin','<button class="vaultDue" onclick="vault.open()">♡ Пора сохранить копию архива →</button>')
 }
 }
