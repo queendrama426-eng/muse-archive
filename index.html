@@ -675,7 +675,7 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 @media(min-width:1050px){.folderGrid:not(.innerFolders){grid-template-columns:repeat(6,minmax(0,1fr));max-width:none;gap:14px}.folderGrid:not(.innerFolders) .folderName{font-size:clamp(16px,1.44vw,22px);padding:7%}}
 .folderTile:focus-visible,.folderBack:focus-visible,.folderLoose:focus-visible,.folderTabs button:focus-visible{outline:2px solid #efc3df;outline-offset:3px}
 #panel .folderCovers .swatch{min-width:0}
-#panel .photoMode{width:100%;margin-top:6px;border:1px solid #79586c;border-radius:16px;background:#392533;color:#f9e3f0;padding:7px 4px;min-height:44px;font:13px/1.25 system-ui;overflow-wrap:anywhere}
+#panel .photoMode{width:100%;margin-top:6px;border:1px solid #79586c;border-radius:16px;background:#392533;color:#f9e3f0;padding:7px 4px;min-height:44px;font:13px/1.25 system-ui;overflow-wrap:anywhere;hyphens:auto}
 #panel .photoMode[aria-pressed=true]{color:#fff3fa;border-color:#e2b9cb;background:#59394c}
 #panel .photoQuality{display:grid;grid-template-columns:minmax(0,1fr);margin:14px 0 6px;gap:6px}
 #panel .photoQuality select{min-width:0;width:100%;font-size:15px}
@@ -732,7 +732,7 @@ function publicCredits(){
 }
 const markedOrder=30000
 function qualityField(key){
- return '<label class="photoQuality">Качество нового фото<select name="quality_'+key+'"><option value="high">♡ Высокое качество</option><option value="original">Оригинал</option></select><small>WebP до 2560 пикселей по длинной стороне или исходный файл без изменений. GIF сохраняется целиком.</small></label>'
+ return '<label class="photoQuality">Режим загрузки фото<select name="quality_'+key+'"><option value="high">♡ Оптимизированное</option><option value="original">✧ Оригинал</option></select><small>«Оптимизированное» экономит место, но мелкие детали могут стать менее чёткими. «Оригинал» загружается без сжатия. GIF всегда сохраняется без изменений.</small></label>'
 }
 function qualityControl(cell,item,index){
  if(!item.file)return
@@ -742,8 +742,8 @@ function qualityControl(cell,item,index){
  const btn=document.createElement('button')
  btn.type='button';btn.className='photoMode'
  function update(){
-  btn.textContent=item.original?'✓ Оригинал':'♡ Высокое качество'
-  btn.setAttribute('aria-label','Фото '+(index+1)+' · сохранить оригинал')
+  btn.textContent=item.original?'✧ Оригинал':'♡ Оптимизированное'
+  btn.setAttribute('aria-label','Фото '+(index+1)+' · '+btn.textContent+' · сменить режим')
   btn.setAttribute('aria-pressed',String(!!item.original))
  }
  btn.onclick=()=>{item.original=!item.original;item.saved=null;dirty=true;update()}
@@ -793,7 +793,7 @@ async function preparePhoto(file,mode){
 }
 
 function galleryField(name){
- return '<fieldset class="files photoSet"><legend>Фото и GIF</legend><p class="guide">Добавляй по одному или сразу несколько. Нажми на фото, чтобы сделать его обложкой.</p><p class="qualityHint">Под каждым новым фото можно выбрать «Высокое качество» или «Оригинал». Нажми на режим, чтобы переключить. GIF сохраняется без изменений.</p><div class="coverGrid"></div><input type="file" multiple name="'+name+'" accept="image/jpeg,image/png,image/webp,image/gif"></fieldset>'
+ return '<fieldset class="files photoSet"><legend>Фото и GIF</legend><p class="guide">Добавляй по одному или сразу несколько. Нажми на фото, чтобы сделать его обложкой.</p><p class="qualityHint">Нажми на режим под фото, чтобы переключить его. «Оптимизированное» экономит место, но мелкие детали могут стать менее чёткими. «Оригинал» загружается без сжатия. GIF всегда сохраняется без изменений.</p><div class="coverGrid"></div><input type="file" multiple name="'+name+'" accept="image/jpeg,image/png,image/webp,image/gif"></fieldset>'
 }
 function initGallery(form,items,marked){
  const grid=form.querySelector('.coverGrid'),input=grid.nextElementSibling
