@@ -647,7 +647,7 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 .attrList button[data-pick][aria-pressed=true]::before{content:'✓ ';color:#f7d1e5}
 .attrList button{max-width:100%}
 .folderGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,22px);max-width:1020px;margin:auto}
-.folderNav,.folderLoose,.folderTabs{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.folderNav,.folderTabs{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .folderBack{color:#e1c4d6;min-height:44px;font:14px system-ui;margin-bottom:8px;overflow-wrap:anywhere}
 .folderBack:last-child{flex-shrink:0;max-width:100%}
 .folderTile,#designForm .sample.folderPreview{isolation:isolate;display:grid;position:relative;overflow:hidden;border-radius:18px;border:1px solid #614859;background:#211421;text-align:left;aspect-ratio:1.04;width:100%;padding:0;align-items:end;min-width:0}
@@ -659,12 +659,11 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 .innerFolders .folderTile:after,#designForm .folderWide:after{background:linear-gradient(90deg,#1d101dfd,#231421e6 34%,#30152c15)}
 .innerFolders .folderName,#designForm .folderWide strong{padding:5%;max-width:80%;font-size:clamp(20px,2.1vw,27px)}
 .folderName small{display:block;color:#e6c6d9;font:13px system-ui;margin-top:12px}
-.folderLoose,.folderTabs button{color:#ead8e4;font:15px system-ui;border:1px solid #53414f;border-radius:16px;background:#1a101a;padding:13px 17px}
-.folderLoose{width:100%;max-width:1020px;margin:14px auto}
+.folderTabs button{color:#ead8e4;font:15px system-ui;border:1px solid #53414f;border-radius:16px;background:#1a101a;padding:13px 17px}
 .folderTabs{justify-content:start;margin-bottom:16px;flex-wrap:wrap}
 .folderTabs button[aria-pressed=true]{background:#473343;border-color:#bc92a9}
 .folderHint{color:#d8bfcf;margin-bottom:16px}
-.folderTile:hover,.folderBack:hover,.folderLoose:hover{filter:brightness(1.13)}
+.folderTile:hover,.folderBack:hover{filter:brightness(1.13)}
 .night span.art.starlit{display:grid;place-items:center;padding-left:52%;font:56px Georgia;color:#e6c6d9;background:radial-gradient(ellipse at 74% 40%,#735167,#261b30 62%)}
 #designForm .sample.folderPreview:not(.folderWide){max-width:220px;justify-self:center}
 #designForm .sample.folderPreview strong{inset:auto;font-size:19px}
@@ -673,7 +672,7 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 #panel .swatch img[data-file]:not(.artLoaded),#designForm img[data-file]:not(.artLoaded){opacity:0}
 @media(max-width:680px){.folderGrid:not(.innerFolders){grid-template-columns:repeat(2,minmax(0,1fr))}.folderGrid.innerFolders{grid-template-columns:1fr}.folderTile .folderName{font-size:clamp(16px,4.7vw,22px)}.innerFolders .folderName{font-size:clamp(20px,5.7vw,26px)}.folderTabs button{font-size:14px;padding:12px}}
 @media(min-width:1050px){.folderGrid:not(.innerFolders){grid-template-columns:repeat(6,minmax(0,1fr));max-width:none;gap:14px}.folderGrid:not(.innerFolders) .folderName{font-size:clamp(16px,1.44vw,22px);padding:7%}}
-.folderTile:focus-visible,.folderBack:focus-visible,.folderLoose:focus-visible,.folderTabs button:focus-visible{outline:2px solid #efc3df;outline-offset:3px}
+.folderTile:focus-visible,.folderBack:focus-visible,.folderTabs button:focus-visible{outline:2px solid #efc3df;outline-offset:3px}
 #panel .folderCovers .swatch{min-width:0}
 #panel .photoMode{width:100%;margin-top:6px;border:1px solid #79586c;border-radius:16px;background:#392533;color:#f9e3f0;padding:7px 4px;min-height:44px;font:13px/1.25 system-ui;overflow-wrap:anywhere;hyphens:auto}
 #panel .photoMode[aria-pressed=true]{color:#fff3fa;border-color:#e2b9cb;background:#59394c}
@@ -744,7 +743,7 @@ const $=id=>document.getElementById(id),root=$('root'),q=$('q'),modal=$('modal')
 const heart='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21S2 14.5 2 8a5.4 5.4 0 0 1 10-2.8A5.4 5.4 0 0 1 22 8c0 6.5-10 13-10 13Z"/></svg>'
 $('fav').innerHTML=heart+'Избранное'
 const art=i=>'<span class="art" style="--x:'+(.9+i%4*32.73)+'%;--y:'+(1.15+Math.floor(i/4)*48.85)+'%"></span>'
-function go(m='',keep=false){popularExpanded=false;popularOffset=0;directOnly=false;showLooks=false;if(!keep)activeGroup='';branch=!keep&&(m!=='Образы'||childFolders(m).length)&&cats.includes(m)?m:'';fold=false;facet='';mode=branch?'Каталог':m;filters={};resetQuery();render();window.scrollTo(0,0)}
+function go(m='',keep=false){popularExpanded=false;popularOffset=0;showLooks=false;if(!keep)activeGroup='';branch=!keep&&(m!=='Образы'||childFolders(m).length)&&cats.includes(m)?m:'';fold=false;facet='';mode=branch?'Каталог':m;filters={};resetQuery();render();window.scrollTo(0,0)}
 function head(t,m){return '<div class="row"><h2>'+t+'</h2>'+(m?'<button class="more" onclick="go(this.dataset.m)" data-m="'+m+'">Смотреть все</button>':'')+'</div>'}
 let credits=[]
 const creditKinds=['Благодарности','Полезные ссылки']
@@ -1151,9 +1150,9 @@ function nodes(o,p,ids){return Object.entries(o).map(([label,sub],i)=>{
 let key=p?p+'/'+label:label,active=branch===key||branch.startsWith(key+'/'),count=ids.filter(j=>inside(j,key)).length
 return '<div class="twig"><button class="node '+(underwearPath(key)&&!allowDelicate?'maskFolder ':'')+(active?'chosen':'')+'" data-key="'+h(key)+'" onclick="pick(this.dataset.key)" '+(sub?'aria-expanded="'+active+'"':'')+'>'+(!p?cover(cats.indexOf(label)):smallCover(key))+'<span>'+h(label)+'</span><small>'+count+'</small>'+(sub?'<i></i>':'')+'</button>'+(active&&sub?'<div class="children">'+nodes(sub,key,ids)+'</div>':'')+'</div>'
 }).join('')}
-let directOnly=false,showLooks=false
-function enterFolder(path,direct=false){
- mode='Каталог';branch=path;directOnly=direct;showLooks=false
+let showLooks=false
+function enterFolder(path){
+ mode='Каталог';branch=path;showLooks=false
  filters={};facet='';activeGroup='';resetQuery();render();window.scrollTo(0,0)
 }
 function childFolders(path){
@@ -1167,28 +1166,26 @@ function folderArt(c){
  const index=Object.hasOwn(fallback,c.name)?fallback[c.name]:-1
  return index>=0?'<span class="art ice'+index+'"></span>':'<span class="art starlit" aria-hidden="true">✧</span>'
 }
-function folderButton(path,content,cls,direct=false){
- return '<button type="button" class="'+cls+'" data-folder="'+h(path)+'" onclick="enterFolder(this.dataset.folder,'+direct+')">'+content+'</button>'
+function folderButton(path,content,cls){
+ return '<button type="button" class="'+cls+'" data-folder="'+h(path)+'" onclick="enterFolder(this.dataset.folder)">'+content+'</button>'
 }
 function folderPage(base){
  if(!libraryReady)return {html:head('Каталог')+'<p role="status">Загружаем разделы…</p>'}
  const levels=branch?branch.split('/'):[]
- const title=directOnly?'Без подкатегории':levels.at(-1)||'Каталог'
- const parent=directOnly?branch:levels.slice(0,-1).join('/')
+ const title=levels.at(-1)||'Каталог'
+ const parent=levels.slice(0,-1).join('/')
  const back=branch?folderButton(parent,'←&ensp;'+h(parent.split('/').pop()||'Каталог'),'folderBack'):''
  const nav='<div class="folderNav">'+back+(parent?folderButton('','Все разделы','folderBack'):'')+'</div>'
  const heading=nav+head(h(title))
  const kids=childFolders(branch)
- if(!directOnly&&(!branch||kids.length)){
+ if((!branch||kids.length)){
   const tiles=kids.map(c=>{
    const label='<span class="folderName">'+h(c.name)+(branch?'<small>Открыть &nbsp;→</small>':'')+'</span>'
    return folderButton(pathFor(c.id),folderArt(c)+label,underwearPath(pathFor(c.id))&&!allowDelicate?'folderTile maskFolder':'folderTile')
   }).join('')
-  const loose=branch&&base.some(i=>allPaths[i].includes(branch))?folderButton(branch,'Без подкатегории <span>→</span>','folderLoose',true):''
-  const hair=branch==='Причёски'
-  return {html:heading+'<div class="folderGrid '+(branch?'innerFolders':'')+'">'+tiles+'</div>'+loose+(hair?'<h3 style="margin:22px 0 12px">Все причёски</h3>':''),ids:hair?base.filter(i=>inside(i,branch)):undefined}
+  return {html:heading+'<div class="folderGrid '+(branch?'innerFolders':'')+'">'+tiles+'</div>'}
  }
- let ids=base.filter(i=>directOnly?allPaths[i].includes(branch):inside(i,branch))
+ let ids=base.filter(i=>inside(i,branch))
  let tabs=''
  if(branch==='Одежда'||branch.startsWith('Одежда/')){
   const solo=ids.filter(i=>!rows[i].is_outfit),looks=ids.filter(i=>rows[i].is_outfit)
@@ -1487,7 +1484,7 @@ function pickDetail(i){
  if(mode==='Избранное')return favParts(i)[0]??-1
  const a=rows[i]
  if(!branch||!a.is_outfit)return -1
- return a.outfit_parts.findIndex((p,n)=>{const path=partPath(a,n);return path===branch||(!(mode==='Каталог'&&directOnly)&&path.startsWith(branch+'/'))})
+ return a.outfit_parts.findIndex((p,n)=>{const path=partPath(a,n);return path===branch||(path.startsWith(branch+'/'))})
 }
 function partHeart(i,n){
  const liked=saved.includes(pieceKey(rows[i],n))
@@ -2544,7 +2541,7 @@ if(publish){
 }
 }catch(e){throw Error('Запись могла сохраниться частично как черновик. Обнови страницу и проверь её перед повтором. '+e.message)}
 await finish(publish?'Опубликовано':hiding?'Материал скрыт':'Черновик сохранён')}
-async function finish(message){dirty=false;directOnly=false;showLooks=false;branch='';filters={};facet='';try{await loadAll();dashboard(pageKind,message)}catch{box.innerHTML='';note('Изменения отправлены. Обнови страницу для проверки.')}}
+async function finish(message){dirty=false;showLooks=false;branch='';filters={};facet='';try{await loadAll();dashboard(pageKind,message)}catch{box.innerHTML='';note('Изменения отправлены. Обнови страницу для проверки.')}}
 function removeEntry(){let c=pageKind==='cats',x=editing
 if(c&&(!x.parent_id||categories.some(a=>a.parent_id===x.id)||real.some(a=>a.category_id===x.id||extraIds(a).includes(x.id)||a.tags?.some(t=>t.startsWith(pieceTag)&&t.endsWith(':'+x.id)))))return note('Можно удалить только пустую подкатегорию.')
 if(!confirm('Удалить «'+(c?x.name:x.title)+'» из каталога? Файлы останутся в Storage.'))return
