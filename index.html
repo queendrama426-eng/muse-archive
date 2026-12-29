@@ -1640,17 +1640,7 @@ function pieceWords(a,n){
  return normalizeQuery([p.title,p.part_type,partPath(a,n),p.prompt,p.description,p.novelai_tags].join(' '))
 }
 function matchedPart(i,term){
- const a=rows[i]
- if(!a?.is_outfit||!term)return -1
- let best=-1,score=0
- const words=normalizeQuery(term).split(' ').filter(Boolean)
- a.outfit_parts.forEach((p,n)=>{
-  const title=normalizeQuery(p.title),text=pieceWords(a,n)
-  const hits=(s,w)=>s.includes(w)||s.split(' ').some(t=>wordRoot(t)===wordRoot(w))
-  const value=words.reduce((v,w)=>v+(hits(title,w)?5:hits(text,w)?1:0),0)
-  if(value>score){best=n;score=value}
- })
- return best
+ return archiveResults(term).parts.get(i)??-1
 }
 function pickDetail(i){
  if(submitted)return matchedPart(i,submitted)
@@ -1849,6 +1839,7 @@ function materialBadges(a,m){
  return labels.size?'<ul class="materialBadges" aria-label="Характеристики">'+Array.from(labels.values(),v=>'<li>'+h(v)+'</li>').join('')+'</ul>':''
 }
 function liveDetail(i,j=-1,start=-1){
+delete modal.dataset.currentPiece
 routes.open(i,start)
 if(covered(i)&&oneDelicate!==rows[i].id)return askDelicate(i,j,start)
 let a=rows[i],m=j<0?a:a.outfit_parts[j],imgs=j<0?a.material_images:[m],list=j<0&&a.is_outfit?a.outfit_parts:[]
@@ -1859,7 +1850,7 @@ const jump=hasPrompt?'Промтик ♡':''
 const promptHTML='<div class="promptStart">'+(hasPrompt?'':'<p class="noPrompt">'+(partPrompts?'Промты есть у отдельных вещей. Выбери вещь в составе образа.':'Промтик пока не добавлен ♡')+'</p>')+realBlocks(m)+'</div>'
 const pathsForSlides=imgs.filter(x=>x.image_url).map(x=>x.image_url)
 let pictures=imgs.filter(x=>x.image_url).slice(0,1).map((x,n)=>'<button class="tile photo" data-path="'+h(x.image_url)+'" onclick="zoomFile(this)">'+photo(x.image_url,m.title)+'</button>').join('')
-modal.innerHTML='<div class="row bar">'+(j<0?'<b>'+h(pathFor(flatRoot(a.category_id)).split('/').pop())+'</b>':'<button onclick="liveDetail('+i+');modal.scrollTop=prior">‹ К образу</button>')+(jump?'<button class="jump" onclick="promptJump()">'+jump+' ↓</button>':'')+'<button class="close" aria-label="Закрыть" onclick="modal.close()">×</button></div><div class="detail"><div><div class="album">'+pictures+(j<0?like(i):'')+'</div></div><div><h2>'+h(m.title)+'</h2><button class="shareMuse" type="button" onclick="routes.share(this)">Поделиться ↗</button>'+materialBadges(a,m)+promptHTML+'</div></div>'
+modal.innerHTML='<div class="row bar">'+(j<0?'<b>'+h(pathFor(flatRoot(a.category_id)).split('/').pop())+'</b>':'<button onclick="liveDetail('+i+');modal.scrollTop=prior">‹ К образу</button>')+(jump?'<button class="jump" onclick="promptJump()">'+jump+' ↓</button>':'')+'<button class="close" aria-label="Закрыть" onclick="modal.close()">×</button></div>'+(start===-2?'<p class="partWarning" role="status">Ссылка на деталь устарела или вещь удалена. Открыт весь образ.</p>':'')+'<div class="detail"><div><div class="album">'+pictures+(j<0?like(i):'')+'</div></div><div><h2>'+h(m.title)+'</h2><button class="shareMuse" type="button" onclick="routes.share(this)">Поделиться ↗</button>'+materialBadges(a,m)+promptHTML+'</div></div>'
 if(!modal.open)modal.showModal();modal.scrollTop=0;if(list.length)attachParts(list,i,start)
 setupPhotos(pathsForSlides)
 }
@@ -2532,6 +2523,7 @@ function attachParts(list,i,start){
   for(const btn of modal.querySelectorAll('[data-detail-n]'))btn.setAttribute('aria-pressed',+btn.dataset.detailN===n)
   modal.dataset.currentPiece=n;info.innerHTML='<h3>'+h(p.title)+'</h3>'+partHeart(i,n)+(realBlocks(p)||'<p class="noPrompt">Промтик пока не добавлен ♡</p>')+(p.image_url?'<button class="partZoom" data-path="'+h(p.image_url)+'" onclick="zoomFile(this)">Увеличить фото ↗</button>':'')
   if(focus){
+   modal.querySelector('.partWarning')?.remove()
    routes.detail(n)
    const thumb=rail.children[n];rail.scrollLeft=thumb.offsetLeft-rail.clientWidth/2+thumb.offsetWidth/2
    const r=info.getBoundingClientRect(),bottom=modal.getBoundingClientRect().bottom
@@ -2547,6 +2539,7 @@ function attachParts(list,i,start){
    btn.onclick=()=>{album.showSlide?.(0);select(n,true)};container.append(btn)
   }
  })
+ if(start===-2)return
  const initial=list[start]?start:0
  select(initial,false)
  rail.scrollLeft=rail.children[initial].offsetLeft-rail.clientWidth/2+rail.children[initial].offsetWidth/2
@@ -2675,6 +2668,12 @@ file=await preparePhoto(file,f.get('quality_'+k));ext=formats[file.type]
 let name='archive/'+crypto.randomUUID()+'.'+ext;note('Загрузка фото…');await checked(bucket().upload(name,file,{contentType:file.type}));out.push(name)}
 return out}
 function textRow(f){let title=f.get('title').trim();if(!title)throw Error('Укажи название.');return {title,prompt:f.get('prompt')}}
+async function syncPieces(id,previous,parts){
+ const kept=new Set(parts.map(p=>p.id))
+ const removed=previous.map(p=>p.id).filter(k=>k&&!kept.has(k))
+ if(parts.length)await checked(db.from('outfit_parts').upsert(parts.map(p=>({...p,outfit_id:id})),{onConflict:'id'}))
+ if(removed.length)await checked(db.from('outfit_parts').delete().eq('outfit_id',id).in('id',removed))
+}
 async function saveEntry(x,look,publish){
 for(const form of $('editor').querySelectorAll('.customAttr'))if(form.firstElementChild.value.trim())addAttribute(form)
 let f=new FormData($('editor')),partsData=[],m={...textRow(f),category_id:f.get('category_id'),tags:entryTags(x,f),is_outfit:look,is_popular:f.has('popular'),published:false}
@@ -2696,7 +2695,7 @@ let pf=new FormData();for(let control of el.querySelectorAll('[name]')){if(contr
 if(el.cut){pf.set('piece',el.cut);pf.set('quality_piece','original')}
 let image_url=(await upload(pf,'piece'))[0]||null
 if(publish&&!image_url)throw Error('Добавь фото каждой детали или сохрани черновик.')
-partsData.push({...textRow(pf),description:el.originalPart.description??'',novelai_tags:el.originalPart.novelai_tags??'',part_type:pf.get('part_type'),image_url,sort_order:partOrder(partsData.length,el.pin)})
+partsData.push({...textRow(pf),id:el.originalPart.id||crypto.randomUUID(),description:el.originalPart.description??'',novelai_tags:el.originalPart.novelai_tags??'',part_type:pf.get('part_type'),image_url,sort_order:partOrder(partsData.length,el.pin)})
 if(el.branchId&&pathFor(el.branchId).split('/')[0]===pf.get('part_type')){
  const prefix=pieceTag+x.outfit_parts?.indexOf(el.originalPart)+':'
  const prev=x.tags?.find(t=>t.startsWith(prefix))?.slice(prefix.length)
@@ -2708,8 +2707,8 @@ let id=x.id||crypto.randomUUID();note('Сохранение…')
 let result=await checked((x.id?db.from('materials').update(m).eq('id',id):db.from('materials').insert({...m,id})).select().single())
 try{
 if(imgs.length)await checked(db.from('material_images').insert(imgs.map((image_url,sort_order)=>({image_url,sort_order:pointIndex>0&&sort_order===pointIndex?markedOrder:sort_order,material_id:id}))))
-if(partsData.length)await checked(db.from('outfit_parts').insert(partsData.map(p=>({...p,outfit_id:id}))))
-for(let table of ['material_images','outfit_parts'])if(x[table]?.length)await checked(db.from(table).delete().in('id',x[table].map(o=>o.id)))
+await syncPieces(id,x.outfit_parts||[],partsData)
+if(x.material_images?.length)await checked(db.from('material_images').delete().in('id',x.material_images.map(o=>o.id)))
 const outdated=(miniRows.get(x)||[]).filter(t=>!imgs.some(path=>miniPrefix(path)&&t.image_url.startsWith(miniPrefix(path))))
 if(outdated.length)await checked(db.from('material_images').delete().in('id',outdated.map(t=>t.id)))
 if(publish){
@@ -2861,30 +2860,67 @@ function wordRoot(word){
  const stem=word.replace(/(иями|ями|ами|ого|его|ому|ему|ыми|ими|ая|яя|ое|ее|ие|ые|ый|ий|ой|ую|юю|ом|ем|ым|им|ой|ей|ов|ев|ам|ям|ах|ях|а|я|е|ы|и|о|у|ю|ь)$/,'')
  return stem.length>=3?stem.replace(/^сумочк$/,'сумк').replace(/^кроссовочк$/,'кроссовк'):word
 }
+let lastResult
+const colorNames=new Map()
+for(const group of ['черный black','белый white','красный red','розовый pink','синий blue','голубой skyblue','желтый yellow','зеленый green','оранжевый orange','фиолетовый purple violet','коричневый brown','серый gray grey','бежевый beige','бордовый burgundy','сиреневый lilac','золотой gold golden','серебристый silver серебряный','лавандовый lavender','бирюзовый turquoise','кремовый cream']){
+ const names=group.split(' ')
+ for(const name of names)colorNames.set(wordRoot(name),names[0])
+}
+function searchDoc(title,body,n=-1){
+ title=normalizeQuery(title)
+ const text=normalizeQuery([title,...body].join(' '))
+ const roots=new Set(text.split(' ').map(wordRoot)),names=new Set(title.split(' ').map(wordRoot))
+ const colors=set=>new Set(Array.from(set,t=>colorNames.get(t)).filter(Boolean))
+ const named=colors(names)
+ return {title,text,roots,names,n,colors:named.size?named:colors(roots)}
+}
 function indexArchive(){
+ lastResult=null
  lookup=rows.map((r,i)=>{
-  const title=normalizeQuery(r.title)
-  const text=normalizeQuery([title,...allPaths[i],...[r.category_id,...extraIds(r)].map(pathFor),r.prompt,r.description,r.novelai_tags,r.style,r.season,...(r.colors||[]),...plainTags(r.tags),...data[i][8].map(n=>sets[n]),...(r.outfit_parts||[]).flatMap(p=>[p.title,p.part_type,p.prompt,p.description,p.novelai_tags])].join(' '))
-  return {i,title,text,roots:new Set(text.split(' ').map(wordRoot)),names:new Set(title.split(' ').map(wordRoot))}
+  const shared=[r.style,r.season,...data[i][8].map(n=>sets[n])]
+  const body=[paths[i],...[r.category_id,...extraIds(r)].map(pathFor),...shared,...plainTags(r.tags)]
+  if(!r.is_outfit)body.push(r.prompt,r.description,r.novelai_tags,...(r.colors||[]))
+  const main=searchDoc(r.title,body)
+  const parts=r.is_outfit?r.outfit_parts.map((p,n)=>searchDoc(p.title,[pieceWords(r,n),...shared],n)):[]
+  const context=r.is_outfit?normalizeQuery([r.prompt,r.description,r.novelai_tags].join(' ')):''
+  return {i,main,parts,context}
  })
 }
-function findArchive(raw){
+function archiveResults(raw){
  const phrase=normalizeQuery(raw)
- if(!phrase)return []
+ if(lastResult?.phrase===phrase)return lastResult
+ const result={phrase,ids:[],similar:[],parts:new Map()}
+ if(!phrase)return result
  const words=[...new Set(phrase.split(' '))].map(w=>[w,wordRoot(w)])
- const hits=[]
- outer:for(const doc of lookup){
-  let score=doc.title===phrase?1000:doc.title.startsWith(phrase)?100:0
-  for(const [w,stem] of words){
-   if(doc.title.includes(w))score+=10
-   else if(doc.names.has(stem))score+=8
-   else if(doc.text.includes(w)||doc.roots.has(stem))score++
-   else continue outer
+ const hits=[],near=[]
+ for(const row of lookup){
+  let best=null
+  candidate:for(const doc of [row.main,...row.parts]){
+   let score=doc.title===phrase?1000:doc.title.startsWith(phrase)?100:0,unknown=false,item=false
+   for(const [w,stem] of words){
+    const color=colorNames.get(stem)
+    if(color){
+     if(doc.colors.has(color))score+=doc.names.has(stem)?8:1
+     else if(doc.colors.size)continue candidate
+     else unknown=true
+    }else if(doc.title.includes(w)||doc.names.has(stem)){score+=10;item=true}
+    else if(doc.text.includes(w)||doc.roots.has(stem))score++
+    else continue candidate
+   }
+   if(unknown&&!item)continue
+   if(!best||(best.unknown&&!unknown)||(best.unknown===unknown&&score>best.score))best={score,unknown,n:doc.n}
   }
-  hits.push([doc.i,score])
+  if(!best&&row.context.includes(phrase)&&!words.some(([,stem])=>colorNames.has(stem)))best={score:0,n:-1}
+  if(!best)continue
+  result.parts.set(row.i,best.n)
+  ;(best.unknown?near:hits).push([row.i,best.score])
  }
- return hits.sort((a,b)=>b[1]-a[1]).map(x=>x[0])
+ const ranked=list=>list.sort((a,b)=>b[1]-a[1]).map(x=>x[0])
+ result.ids=ranked(hits);result.similar=ranked(near)
+ lastResult=result
+ return result
 }
+function findArchive(raw){return archiveResults(raw).ids}
 function closeHints(){
  clearTimeout(delay);cursor=-1;archiveHints.hidden=true;archiveHints.replaceChildren()
  q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant')
@@ -2893,9 +2929,9 @@ function resetQuery(){
  closeHints();submitted='';q.value='';clearQuery.hidden=true
 }
 function searchPage(){
- const ids=findArchive(submitted)
+ const {ids,similar}=archiveResults(submitted)
  const label='По запросу «'+h(submitted)+'»'
- root.innerHTML='<section class="searchPage">'+head('Результаты поиска')+'<div role="status">'+(!libraryReady?'Загружаем архив…':ids.length?label+' найдено: '+ids.length:label+' ничего не найдено.')+'</div>'+(ids.length?cards(ids):libraryReady?'<p>Попробуй другое название, цвет или стиль.</p>':'')+'</section>'
+ root.innerHTML='<section class="searchPage">'+head('Результаты поиска')+'<div role="status">'+(!libraryReady?'Загружаем архив…':ids.length?label+' найдено: '+ids.length:label+' ничего не найдено.')+'</div>'+(ids.length?cards(ids):libraryReady&&!similar.length?'<p>Попробуй другое название, цвет или стиль.</p>':'')+(libraryReady&&similar.length?'<h3>Похожие вещи без указанного цвета</h3>'+cards(similar):'')+'</section>'
 }
 function submitSearch(){routes.remember();
  const value=q.value.trim()
@@ -2907,8 +2943,8 @@ function updateHints(){
  closeHints()
  const raw=q.value.trim()
  if(!raw||!finder.contains(document.activeElement))return
- const ids=findArchive(raw)
- let html=!libraryReady?'<div class="hintNote">Загружаем архив…</div>':!ids.length?'<div class="hintNote">По запросу «'+h(raw)+'» ничего не найдено.</div>':
+ const {ids,similar}=archiveResults(raw)
+ let html=!libraryReady?'<div class="hintNote">Загружаем архив…</div>':!ids.length&&similar.length?'<button id="hint0" role="option" type="button" class="viewHits">Похожие вещи без указанного цвета · '+similar.length+' →</button>':!ids.length?'<div class="hintNote">По запросу «'+h(raw)+'» ничего не найдено.</div>':
  '<button id="hint0" role="option" type="button" class="viewHits">Все результаты · '+ids.length+' <span>→</span></button>'+
  ids.slice(0,5).map((i,n)=>'<button role="option" type="button" id="hint'+(n+1)+'" data-item="'+i+'">'+thumb(i)+'<span><b>'+h(rows[i].title)+'</b><small>'+h(rows[i].outfit_parts?.[matchedPart(i,raw)]?.title||paths[i].split('/').join(' › ')||(rows[i].is_outfit?'Образы':'Каталог'))+'</small></span></button>').join('')
  archiveHints.innerHTML=html;archiveHints.hidden=false;archiveHints.scrollTop=0;q.setAttribute('aria-expanded','true')
@@ -2963,10 +2999,13 @@ const routes=(()=>{
   for(const k of ['style','season','hair'])if(filters[k])p.set(k,filters[k])
   return p
  }
+ function partId(){
+  return rows.find(a=>a.id===card)?.outfit_parts?.[piece]?.id
+ }
  function params(){
   const p=pageParams()
   if(card)p.set('card',card)
-  if(card&&piece>=0)p.set('part',piece)
+  if(card&&partId())p.set('part',partId())
   return p
  }
  function write(push,p,state={}){
@@ -3008,7 +3047,7 @@ const routes=(()=>{
  }
  function shareParams(){
   const p=new URLSearchParams()
-  if(card){p.set('card',card);if(piece>=0)p.set('part',piece)}
+  if(card){p.set('card',card);if(partId())p.set('part',partId())}
   else if(activeGroup)p.set('collection',activeGroup)
   return p
  }
@@ -3032,7 +3071,7 @@ const routes=(()=>{
   busy=true
   try{
    if(zoom.open)zoom.close()
-   const same=modal.open&&id&&card===id
+   const same=modal.open&&id&&card===id&&(partId()??null)===p.get('part')&&piece!==-2
    if(!same&&modal.open)modal.close()
    if(gate.open)gate.close()
    if(!same)oneDelicate=null
@@ -3058,16 +3097,19 @@ const routes=(()=>{
    render()
    const i=rows.findIndex(a=>a.id===id)
    card=i>=0?id:''
-   const n=p.has('part')?Number(p.get('part')):-1
-   piece=Number.isInteger(n)&&n>=0&&rows[i]?.outfit_parts?.[n]?n:-1
+   const ref=p.get('part')
+   const n=ref&&!/^\d+$/.test(ref)?rows[i]?.outfit_parts?.findIndex(t=>t.id===ref):-1
+   piece=ref===null?-1:n>=0?n:-2
+   const target=params()
+   if(card&&piece===-2)target.set('part',ref)
    if(id&&!card)missing=true
    if(missing){$('notice').hidden=false;$('notice').textContent='Раздел или карточка по этой ссылке больше недоступны.'}
    if(!s.muse&&card){
     write(false,pageParams())
-    write(true,params(),{parent:true})
-   }else write(false,params(),s)
+    write(true,target,{parent:true})
+   }else write(false,target,s)
    if(card&&!same)liveDetail(i,-1,piece)
-   if(s.zoom&&modal.open){
+   if(s.zoom&&modal.open&&piece!==-2){
     modal.querySelector('.album')?.showSlide?.(s.slide||0)
     modal.scrollTop=s.top||0
     const btn=modal.querySelector(s.zoom==='part'?'.partZoom':'.album .photo')
