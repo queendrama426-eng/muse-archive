@@ -1644,8 +1644,18 @@ function matchedPart(i,term){
 }
 function pickDetail(i){
  if(submitted)return matchedPart(i,submitted)
- if(mode==='Избранное')return favParts(i)[0]??-1
  const a=rows[i]
+ if(filters.hair&&a?.is_outfit){
+  const target='Причёски/'+filters.hair
+  const exact=a.outfit_parts.findIndex((p,n)=>{
+   const path=partPath(a,n)
+   return path===target||path.startsWith(target+'/')
+  })
+  if(exact>=0)return exact
+  const generic=a.outfit_parts.map((p,n)=>partPath(a,n)==='Причёски'?n:-1).filter(n=>n>=0)
+  return generic.length===1?generic[0]:-3
+ }
+ if(mode==='Избранное')return favParts(i)[0]??-1
  if(!branch||!a.is_outfit)return -1
  return a.outfit_parts.findIndex((p,n)=>{const path=partPath(a,n);return path===branch||(path.startsWith(branch+'/'))})
 }
@@ -1804,7 +1814,8 @@ function setupPhotos(paths){
  const album=modal.querySelector('.album'),btn=album.querySelector('.photo')
  modal.onkeydown=null
  if(paths.length<2)return
- slideControls(album,paths,0,(n,d)=>{
+ slideControls(album,paths,routes.initialSlide(paths.length),(n,d)=>{
+  if(d)routes.saveSlide(n)
   if(btn.dataset.path!==paths[n])changePicture(btn,paths[n],d)
   const layer=album.querySelector('.pinLayer')
   if(layer)layer.hidden=n!==0
@@ -1849,7 +1860,8 @@ const partPrompts=list.some(p=>String(p.prompt||'').trim())
 const jump=hasPrompt?'Промтик ♡':''
 const promptHTML='<div class="promptStart">'+(hasPrompt?'':'<p class="noPrompt">'+(partPrompts?'Промты есть у отдельных вещей. Выбери вещь в составе образа.':'Промтик пока не добавлен ♡')+'</p>')+realBlocks(m)+'</div>'
 const pathsForSlides=imgs.filter(x=>x.image_url).map(x=>x.image_url)
-let pictures=imgs.filter(x=>x.image_url).slice(0,1).map((x,n)=>'<button class="tile photo" data-path="'+h(x.image_url)+'" onclick="zoomFile(this)">'+photo(x.image_url,m.title)+'</button>').join('')
+const firstSlide=routes.initialSlide(pathsForSlides.length)
+let pictures=imgs.filter(x=>x.image_url).slice(firstSlide,firstSlide+1).map((x,n)=>'<button class="tile photo" data-path="'+h(x.image_url)+'" onclick="zoomFile(this)">'+photo(x.image_url,m.title)+'</button>').join('')
 modal.innerHTML='<div class="row bar">'+(j<0?'<b>'+h(pathFor(flatRoot(a.category_id)).split('/').pop())+'</b>':'<button onclick="liveDetail('+i+');modal.scrollTop=prior">‹ К образу</button>')+(jump?'<button class="jump" onclick="promptJump()">'+jump+' ↓</button>':'')+'<button class="close" aria-label="Закрыть" onclick="modal.close()">×</button></div>'+(start===-2?'<p class="partWarning" role="status">Ссылка на деталь устарела или вещь удалена. Открыт весь образ.</p>':'')+'<div class="detail"><div><div class="album">'+pictures+(j<0?like(i):'')+'</div></div><div><h2>'+h(m.title)+'</h2><button class="shareMuse" type="button" onclick="routes.share(this)">Поделиться ↗</button>'+materialBadges(a,m)+promptHTML+'</div></div>'
 if(!modal.open)modal.showModal();modal.scrollTop=0;if(list.length)attachParts(list,i,start)
 setupPhotos(pathsForSlides)
@@ -2539,7 +2551,7 @@ function attachParts(list,i,start){
    btn.onclick=()=>{album.showSlide?.(0);select(n,true)};container.append(btn)
   }
  })
- if(start===-2)return
+ if(start===-2||start===-3)return
  const initial=list[start]?start:0
  select(initial,false)
  rail.scrollLeft=rail.children[initial].offsetLeft-rail.clientWidth/2+rail.children[initial].offsetWidth/2
@@ -3030,9 +3042,19 @@ const routes=(()=>{
   if(fresh)remember()
   card=rows[i].id;piece=Number.isInteger(n)&&n>=0?n:-1
   change(fresh)
+  if(fresh&&popularExpanded)remember()
  }
  function detail(n){
   if(ready&&!busy&&card){piece=n;change(false)}
+ }
+ function saveSlide(n){
+  if(!ready||!card||!history.state?.muse||read().get('card')!==card)return
+  if(n!==history.state.slide)write(false,read(),{...history.state,slide:n})
+ }
+ function initialSlide(count){
+  if(!ready||!card||read().get('card')!==card)return 0
+  const n=history.state?.slide
+  return Number.isInteger(n)&&n>=0&&n<count?n:0
  }
  function enlarge(el){
   if(!ready||busy||!card)return
@@ -3075,6 +3097,8 @@ const routes=(()=>{
    if(!same&&modal.open)modal.close()
    if(gate.open)gate.close()
    if(!same)oneDelicate=null
+   const before=hash(pageParams()),wasExpanded=popularExpanded
+   const oldFacet=facet
    resetQuery();facet='';fold=false;filters={};branch='';activeGroup=''
    $('notice').hidden=true
    mode=Object.keys(sections).find(k=>sections[k]===p.get('page'))||''
@@ -3094,7 +3118,9 @@ const routes=(()=>{
    showLooks=!!branch&&p.get('looks')==='1'
    popularExpanded=!!s.expanded
    for(const k of ['style','season','hair'])if(p.get(k))filters[k]=p.get(k)
-   render()
+   // Keep the existing grid and its decoded images when only a dialog changes.
+   if(before!==hash(pageParams())||wasExpanded!==popularExpanded||missing)render()
+   else facet=oldFacet
    const i=rows.findIndex(a=>a.id===id)
    card=i>=0?id:''
    const ref=p.get('part')
@@ -3108,9 +3134,11 @@ const routes=(()=>{
     write(false,pageParams())
     write(true,target,{parent:true})
    }else write(false,target,s)
-   if(card&&!same)liveDetail(i,-1,piece)
+   if(card&&!same)liveDetail(i,-1,piece===-1&&filters.hair?pickDetail(i):piece)
+   if(same&&!s.zoom)saveSlide(Number(modal.querySelector('.album')?.dataset.slide)||0)
    if(s.zoom&&modal.open&&piece!==-2){
-    modal.querySelector('.album')?.showSlide?.(s.slide||0)
+    const album=modal.querySelector('.album')
+    if(album?.slidePaths)album.showSlide(routes.initialSlide(album.slidePaths.length))
     modal.scrollTop=s.top||0
     const btn=modal.querySelector(s.zoom==='part'?'.partZoom':'.album .photo')
     if(btn)zoomFile(btn)
@@ -3139,7 +3167,7 @@ const routes=(()=>{
   if(location.hash||history.state?.muse)restore()
   else write(false,params(),{y:window.scrollY})
  }
- return {start,remember,change,open,detail,enlarge,share}
+ return {start,remember,change,open,detail,enlarge,share,initialSlide,saveSlide}
 })()
 
 render()
