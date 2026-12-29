@@ -1213,7 +1213,7 @@ function init(){
  const bar=root.querySelector('.refine'),out=root.querySelector('.matches')
  if(!bar)return
  const groups={style:'Стиль',season:'Сезон'}
- const hairOptions=childFolders('Причёски').map(c=>c.name)
+ const hairOptions=branch.split('/')[0]==='Причёски'?[]:childFolders('Причёски').map(c=>c.name)
  if(hairOptions.length&&scoped.some(i=>inside(i,'Причёски')))groups.hair='Причёски'
  else if(filters.hair||facet==='hair'){delete filters.hair;facet=''}
  const values=(i,k)=>k==='hair'?hairOptions.filter(name=>inside(i,'Причёски/'+name)):attributeValues(rows[i]?.[k])
