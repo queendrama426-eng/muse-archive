@@ -561,7 +561,7 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 #stateTabs button,#deskPages button,#desk select{border:1px solid #554452;border-radius:13px;font:500 14px system-ui;color:#f6e8f4;min-height:44px;background:#1a141e;padding:8px;min-width:0;margin:0}
 #desk select{width:100%;text-overflow:ellipsis}
 #stateTabs button{display:flex;align-items:center;justify-content:space-between;gap:3px}
-#stateTabs button[data-state=linked]{grid-column:1/-1}
+#stateTabs button[data-state=linked],#stateTabs button[data-state=unassigned]{grid-column:1/-1}
 #stateTabs button[aria-pressed=true]{border-color:#d1a4c4;background:#412f40}
 #stateTabs b{color:#eed6e8;font-size:13px}
 #box #deskSearch{margin:12px 0;width:100%;font-size:15px}
@@ -580,6 +580,7 @@ html.night #box .chosen,.night #panel .tools .chosen{background:#473d49;border-c
 .deskRow .public{background:#18352f;color:#a6e9d4}
 .deskRow .draft{background:#402f20;color:#ffdaa4}
 .deskRow .hidden{background:#382334;color:#f5bddb}
+.deskRow .deskReason{color:#f3c7d9;margin-top:5px}
 .deskRow i{font:22px Georgia;color:#b29bad}
 #panel #msg{color:#e2cddd}
 @media(max-width:365px){#stateTabs button,#desk select{font-size:12px;padding:6px}}
@@ -1895,7 +1896,7 @@ admin=true;try{await loadAll();dashboard()}catch(e){showPanel('Управлен�
 })}}
 async function logout(){try{await checked(db.auth.signOut({scope:'local'}));location.reload()}catch(e){note('Выход не подтверждён. '+e.message)}}
 const hiddenMark='muse:state:hidden'
-const deskNames={all:'Все',public:'На сайте',draft:'Черновики',hidden:'Скрытые',linked:'В составе образа'}
+const deskNames={all:'Все',public:'На сайте',draft:'Черновики',hidden:'Скрытые',linked:'В составе образа',unassigned:'Не распределено'}
 const desk={filter:'all',term:'',section:'',order:'new',page:0,scroll:0}
 function statusOf(x){
  if(!x.published)return x.tags?.includes(hiddenMark)?'hidden':'draft'
@@ -1904,6 +1905,20 @@ function statusOf(x){
 function mountDesk(){
  const host=$('desk')
  const sections=categories.filter(browsable)
+ // Use the same visible branches as the public folder grid.
+ const parents=new Set(sections.map(c=>c.parent_id))
+ const folders=new Set(sections.filter(c=>parents.has(c.id)).map(c=>pathFor(c.id)))
+ const known=new Set(sections.map(c=>pathFor(c.id)))
+ function needsFolder(x,paths){
+  const valid=[...new Set(paths.filter(p=>known.has(p)))]
+  if(!valid.length)return 'Выбери категорию'
+  const leaves=valid.filter(p=>!folders.has(p))
+  const missing=valid.filter(p=>folders.has(p)&&!leaves.some(v=>v.startsWith(p+'/')))
+  const deepest=missing.filter(p=>!missing.some(v=>v.startsWith(p+'/')))
+  if(deepest.length)return 'Выбери подкатегорию в разделе «'+deepest.map(p=>p.split('/').join(' › ')).join('», «')+'»'
+  if(x.is_outfit&&valid.every(p=>p==='Образы'))return 'Выбери дополнительную категорию для образа'
+  return ''
+ }
  host.innerHTML=`<div id="stateTabs"></div>
  <input id="deskSearch" type="search" placeholder="Название, категория или деталь" aria-label="Поиск материалов">
  <div class="deskTools"><select aria-label="Раздел" id="deskSection"><option value="">Все разделы</option>${sections.map(c=>'<option value="'+h(pathFor(c.id))+'">'+h(displayPath(c.id))+'</option>').join('')}</select>
@@ -1913,26 +1928,29 @@ function mountDesk(){
   const paths=[x.category_id,...extraIds(x)].map(id=>pathFor(flatRoot(id)))
   const parts=x.outfit_parts||[]
   parts.forEach((_,n)=>paths.push(partPath(x,n)))
-  return {x,status:statusOf(x),paths,text:normalizeQuery([x.title,...paths,...parts.map(p=>p.title)].join(' '))}
+  const status=statusOf(x)
+  const reason=status==='linked'?'':needsFolder(x,paths)
+  return {x,status,paths,reason,text:normalizeQuery([x.title,...paths,...parts.map(p=>p.title)].join(' '))}
  })
  function paint(){
   const terms=normalizeQuery(desk.term).split(' ')
   const subset=list.filter(r=>(!desk.section||r.paths.some(v=>v===desk.section||v.startsWith(desk.section+'/')))&&terms.every(t=>r.text.includes(t)))
+  const matches=(r,k)=>k==='unassigned'?!!r.reason:k==='all'||r.status===k
   $('stateTabs').innerHTML=Object.entries(deskNames).map(([k,label])=>{
-   const count=k==='all'?subset.length:subset.filter(r=>r.status===k).length
+   const count=subset.filter(r=>matches(r,k)).length
    if(k==='linked'&&!count&&desk.filter!==k)return ''
    return '<button data-state="'+k+'" aria-pressed="'+(desk.filter===k)+'">'+label+' <b>'+count+'</b></button>'
   }).join('')
-  let selected=subset.filter(r=>desk.filter==='all'||desk.filter===r.status)
+  let selected=subset.filter(r=>matches(r,desk.filter))
   if(desk.order==='az')selected.sort((a,b)=>a.x.title.localeCompare(b.x.title,'ru',{numeric:true}))
   if(desk.order==='old')selected.reverse()
   const size=20,total=selected.length,pages=Math.ceil(total/size)
   desk.page=Math.max(0,Math.min(desk.page,pages-1))
   const offset=size*desk.page
   $('deskCount').innerHTML='<span>'+(total?(offset+1)+'–'+Math.min(offset+size,total)+' из '+total:'Нет материалов')+'</span>'+((desk.term||desk.section||desk.filter!=='all')?'<button id="deskReset">Сбросить</button>':'')
-  $('deskList').innerHTML=selected.slice(offset,offset+size).map(({x,status,paths})=>{
+  $('deskList').innerHTML=selected.slice(offset,offset+size).map(({x,status,paths,reason})=>{
    const url=x.material_images[0]?.image_url
-   return '<button class="deskRow" data-edit="'+h(x.id)+'">'+(url?photo(url,''):'<span class="deskBlank">Без фото</span>')+'<span><small class="state '+status+'">'+deskNames[status]+'</small><b>'+h(x.title)+'</b><small>'+h(paths[0]?.split('/').join(' › ')||'Без раздела')+'</small></span><i>›</i></button>'
+   return '<button class="deskRow" data-edit="'+h(x.id)+'">'+(url?photo(url,''):'<span class="deskBlank">Без фото</span>')+'<span><small class="state '+status+'">'+deskNames[status]+'</small><b>'+h(x.title)+'</b><small>'+h(paths[0]?.split('/').join(' › ')||'Без раздела')+'</small>'+(desk.filter==='unassigned'?'<small class="deskReason">'+h(reason)+'</small>':'')+'</span><i>›</i></button>'
   }).join('')
   $('deskPages').innerHTML=pages>1?'<button data-move="-1" '+(!offset?'disabled':'')+'>‹ Назад</button><select aria-label="Страница">'+Array.from({length:pages},(_,i)=>'<option value="'+i+'" '+(i===desk.page?'selected':'')+'>'+(i+1)+' / '+pages+'</option>').join('')+'</select><button data-move="1" '+(desk.page===pages-1?'disabled':'')+'>Далее ›</button>':''
  }
